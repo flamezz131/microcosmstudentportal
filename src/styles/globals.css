@@ -27,6 +27,7 @@
   --color-muted: #64748b;
   --color-line: #e3e8ef;
   --color-amber: #b45309; /* "Demo" labels and warnings only */
+  --color-gold: #c9a24a; /* main buttons */
 
   /* Typography: Raleway for headings, Source Sans 3 for text */
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
@@ -237,49 +238,52 @@
 
 
 /*
- * Two colour modes: "night" (Night Lab, deep forest with peacock links) and "field" (Field Journal, pale paper, forest green and peacock green).
+ * Two colour modes: "night" (Night Lab, near-black green with soft layers and gold accents) and "field" (Field Journal, cream paper, forest green bars and gold buttons).
  * They only change the colour tokens above, so every component re-colours itself.
- * The mode is set on <html data-theme="..."> by the ThemeSwitcher (and by a tiny script in index.html before paint).
+ * The mode is set on <html data-theme="..."> by the ThemeToggle button in the menu bar (and by a tiny script in index.html before paint).
  */
 html[data-theme="field"] {
   --color-abyss: #0b1b12;
   --color-navy: #12281c;
   --color-tide: #1c3d2a;
-  --color-ocean: #1f5b3a;
-  --color-ocean-dark: #174a2f;
-  --color-aqua: #0b7a80;
-  --color-sky: #2a7049;
-  --color-glow: #b7e0c2;
-  --color-frost: #e1eee5;
-  --color-cloud: #f3f8f4;
+  --color-ocean: #1f5b3a; /* green: links, icons, active states */
+  --color-ocean-dark: #1f5b3a;
+  --color-aqua: #b8902f; /* gold: small accents */
+  --color-sky: #174a2f;
+  --color-gold: #c9a24a; /* gold: main buttons */
+  --color-glow: #e8d49a;
+  --color-frost: #efe6d0;
+  --color-cloud: #f7f2e7;
   --color-ink: #12281c;
-  --color-muted: #56695d;
-  --color-line: #d6e3da;
+  --color-muted: #5d6659;
+  --color-line: #e3d9c0;
   --color-amber: #8a6b1e;
+  color-scheme: light;
 }
 html[data-theme="night"] {
   --color-abyss: #08140d;
   --color-navy: #0f2217;
   --color-tide: #173222;
-  --color-ocean: #7fd0d4;
+  --color-ocean: #b7e0c2;
   --color-ocean-dark: #1f5b3a;
-  --color-aqua: #4fb3bb;
+  --color-aqua: #d6b561;
   --color-sky: #2f7a50;
-  --color-glow: #b7e0c2;
-  --color-frost: #14281c;
-  --color-cloud: #0f2217;
-  --color-ink: #e0f0e5;
-  --color-muted: #8fae9b;
-  --color-line: #20392a;
+  --color-gold: #d6b561;
+  --color-glow: #e8d49a;
+  --color-frost: #1a2520; /* soft panels */
+  --color-cloud: #121a16;
+  --color-ink: #eceee8;
+  --color-muted: #9aab9f;
+  --color-line: #2c3a33;
   --color-amber: #d6b561;
   color-scheme: dark;
 }
 /* Surfaces that are plain white in the light mode become dark cards at night (white buttons stay white). */
 html[data-theme="night"] .bg-white:not(.shine) {
-  background-color: #14281c;
+  background-color: #1c2823;
 }
 html[data-theme="night"] .bg-white\/88 {
-  background-color: rgb(15 34 23 / 0.88);
+  background-color: rgb(18 26 22 / 0.88);
 }
 html[data-theme="night"] .text-navy:not(.bg-white) {
   color: var(--color-ink);
@@ -293,4 +297,9 @@ html[data-theme="night"] .text-navy:not(.bg-white) {
   to {
     transform: translateX(-50%);
   }
+}
+
+/* Black logo images turn white in Night Lab so they stay readable on dark surfaces. */
+html[data-theme="night"] .logo-dark {
+  filter: invert(1);
 }

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Menu } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/common/Logo";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { MobileNav } from "@/components/navigation/MobileNav";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNav } from "@/data/site";
@@ -49,12 +50,13 @@ export function Navbar() {
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300",
-          "border-b border-white/10 bg-navy",
+          "border-b backdrop-blur-xl backdrop-saturate-150",
+          scrolled || openMenu || mobileOpen ? "border-white/10 bg-navy/55" : "border-transparent bg-transparent",
         )}
       >
         <div className="container-page flex h-[4.5rem] items-center gap-6">
           <Link to="/" aria-label="Kumaraguru Microcosm Smart Portal: home" className="shrink-0 rounded-md">
-            <Logo tone={solid ? "dark" : "light"} />
+            <Logo tone={solid ? "dark" : "light"} narrowHidesSecond />
           </Link>
 
           <nav aria-label="Main" className="mx-auto hidden lg:block">
@@ -72,14 +74,16 @@ export function Navbar() {
             <ButtonLink to="/login" size="sm" variant={solid ? "primary" : "light"} className="px-4">
               Login <ArrowRight className="transition-transform group-hover/btn:translate-x-0.5" />
             </ButtonLink>
+            <ThemeToggle className="ml-1" />
           </div>
 
+          <ThemeToggle className="ml-auto lg:hidden" />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className={cn("ml-auto grid size-10 place-items-center rounded-md transition-colors lg:hidden", solid ? "text-ink hover:bg-frost" : "text-white hover:bg-white/10")}
+            className={cn("grid size-10 place-items-center rounded-md transition-colors lg:hidden", solid ? "text-ink hover:bg-frost" : "text-white hover:bg-white/10")}
           >
             <Menu className="size-6" />
           </button>

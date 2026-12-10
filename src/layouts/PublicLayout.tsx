@@ -2,7 +2,6 @@ import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { Suspense, useEffect } from "react";
 import { useLocation, useOutlet } from "react-router-dom";
 import { PageTransition } from "@/components/animations/PageTransition";
-import { ThemeSwitcher } from "@/components/common/ThemeSwitcher";
 import { ScrollManager } from "@/components/common/ScrollManager";
 import { Footer } from "@/components/navigation/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -48,7 +47,6 @@ export function PublicLayout() {
         </AnimatePresence>
       </main>
       <Footer />
-      <ThemeSwitcher />
     </>
   );
 }

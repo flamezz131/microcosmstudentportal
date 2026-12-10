@@ -1,10 +1,8 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { ArrowDown } from "lucide-react";
 import { SafeImage } from "@/components/common/SafeImage";
 import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { images } from "@/data/images";
-import { site } from "@/data/site";
 import { easeOut } from "@/lib/motion";
 
 /**
@@ -56,23 +54,6 @@ export function Hero() {
               Discover Amplified Tracks
             </ButtonLink>
           </motion.div>
-        </div>
-      </div>
-
-      {/* Partner strip */}
-      <div className="border-t border-white/15 bg-abyss/70">
-        <div className="container-page flex flex-col gap-4 py-5 md:flex-row md:items-center md:justify-between">
-          <ul className="flex flex-wrap items-center gap-x-8 gap-y-2 text-sm text-white/70">
-            <li className="font-medium text-white">{site.organization}</li>
-            <li>{site.institution}</li>
-            {site.partners.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-            <li>Lakshmi Mittal and Family South Asia Institute, Harvard University</li>
-          </ul>
-          <a href="#impact" className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-white/70 uppercase transition-colors hover:text-white">
-            Scroll to explore <ArrowDown className="size-3.5" aria-hidden />
-          </a>
         </div>
       </div>
     </section>

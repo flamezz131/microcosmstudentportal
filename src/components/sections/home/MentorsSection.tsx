@@ -42,22 +42,22 @@ export function MentorsSection() {
         </h2>
 
         <div className="mx-auto max-w-6xl space-y-6">
-          <Reveal className="grid gap-8 rounded-2xl bg-abyss p-7 text-white md:grid-cols-[auto_1fr] md:gap-10 md:p-10">
-            <Avatar initials={avp.initials} hue={212} size="xl" className="mx-auto size-32 text-4xl md:mx-0 md:size-40 md:text-5xl" />
+          <Reveal className="grid gap-8 rounded-xl border border-line bg-white p-7 md:grid-cols-[auto_1fr] md:gap-10 md:p-10">
+            <Avatar initials={avp.initials} hue={160} size="xl" className="mx-auto size-32 text-4xl md:mx-0 md:size-40 md:text-5xl" />
             <div className="text-center md:text-left">
-              <p className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-glow md:justify-start">
+              <p className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-ocean md:justify-start">
                 {avp.title}
-                {avp.isDemo && <DemoBadge light />}
+                {avp.isDemo && <DemoBadge />}
               </p>
-              <h3 className="mt-2 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-semibold">{avp.name}</h3>
-              <div className="mt-4 space-y-3 leading-relaxed text-white/75">
+              <h3 className="mt-2 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-semibold text-ink">{avp.name}</h3>
+              <div className="mt-4 space-y-3 leading-relaxed text-muted">
                 {avp.about.map((para) => (
                   <p key={para}>{para}</p>
                 ))}
               </div>
-              <div className="mt-5 flex gap-3 border-t border-white/15 pt-5 text-left">
-                <Quote className="mt-1 size-5 shrink-0 text-glow/60" aria-hidden />
-                <blockquote className="text-[1.05rem] leading-relaxed text-white/90">{avp.note}</blockquote>
+              <div className="mt-5 flex gap-3 border-t border-line pt-5 text-left">
+                <Quote className="mt-1 size-5 shrink-0 text-ocean/60" aria-hidden />
+                <blockquote className="text-[1.05rem] leading-relaxed text-ink">{avp.note}</blockquote>
               </div>
             </div>
           </Reveal>

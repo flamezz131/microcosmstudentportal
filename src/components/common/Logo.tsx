@@ -1,20 +1,22 @@
 import { cn } from "@/lib/utils";
 
-/** Sustainability Intelligence wordmark with leaf mark. `tone` switches for dark backgrounds. */
-export function Logo({ tone = "dark", compact = false, className }: { tone?: "dark" | "light"; compact?: boolean; className?: string }) {
+/**
+ * Kumaraguru Institutions logo and Microcosm logo, side by side with a thin divider.
+ * `tone="light"` uses the white versions for dark backgrounds. `tone="dark"` uses the black
+ * versions, which turn white by themselves in Night Lab (see `.logo-dark` in globals.css).
+ * `compact` shows only the Kumaraguru logo. `narrowHidesSecond` drops the Microcosm logo on screens narrower than xl, for the menu bar.
+ */
+export function Logo({ tone = "dark", compact = false, narrowHidesSecond = false, className }: { tone?: "dark" | "light"; compact?: boolean; narrowHidesSecond?: boolean; className?: string }) {
+  const suffix = tone === "light" ? "-white" : "";
+  const tint = tone === "light" ? "" : "logo-dark";
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className={cn("grid size-9 place-items-center rounded-[10px] transition-colors", tone === "light" ? "bg-white/12 text-white ring-1 ring-white/25" : "bg-ocean text-white")}>
-        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
-          <path d="M19 4C11 4 6 7.5 6 13.6c0 1.7.8 3.2 2 4.2" />
-          <path d="M6.6 20c1.8-5 5.2-8.4 10.9-10.8" />
-        </svg>
-      </span>
+    <span className={cn("inline-flex items-center gap-3.5", className)}>
+      <img src={`/images/logo-kumaraguru-institutions${suffix}.png`} alt="Kumaraguru Institutions" className={cn("h-7 w-auto", tint)} />
       {!compact && (
-        <span className={cn("flex flex-col leading-none transition-colors", tone === "light" ? "text-white" : "text-ink")}>
-          <span className="text-[0.62rem] font-semibold tracking-[0.2em] uppercase opacity-75">Kumaraguru Microcosm</span>
-          <span className="font-display text-[1.05rem] font-semibold">Smart Portal</span>
-        </span>
+        <>
+          <span className={cn("h-8 w-px", narrowHidesSecond && "max-xl:hidden", tone === "light" ? "bg-white/30" : "bg-ink/25")} aria-hidden />
+          <img src={`/images/logo-microcosm${suffix}.png`} alt="Microcosm, the co-existing architecture" className={cn("h-10 w-auto", narrowHidesSecond && "max-xl:hidden", tint)} />
+        </>
       )}
     </span>
   );
