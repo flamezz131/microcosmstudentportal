@@ -12,12 +12,11 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          "shine bg-[linear-gradient(120deg,#14b8d4_0%,#2f6df6_45%,#1f4fd8_70%,#14b8d4_100%)] bg-[length:220%_100%] bg-[position:0%_0] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_10px_28px_-12px_rgb(31_90_224/0.75)] hover:bg-[position:100%_0] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_16px_36px_-12px_rgb(31_90_224/0.85)]",
-        secondary: "border border-line bg-white text-ink shadow-soft hover:border-ocean/35 hover:text-ocean",
+        primary: "bg-ocean-dark text-white hover:bg-sky",
+        secondary: "border border-line bg-white text-ink hover:border-ocean hover:text-ocean",
         ghost: "text-ink hover:bg-frost",
-        light: "shine bg-white text-navy shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] hover:shadow-[0_14px_40px_-12px_rgb(20_184_212/0.55)]",
-        "outline-light": "border border-white/30 bg-white/5 text-white backdrop-blur-md hover:border-glow/70 hover:bg-white/10",
+        light: "shine bg-white text-navy hover:bg-white/90",
+        "outline-light": "border border-white/70 text-white hover:bg-white/10",
         link: "h-auto px-0 text-ocean underline-offset-4 hover:underline",
       },
       size: {

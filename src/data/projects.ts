@@ -8,7 +8,7 @@ import type { Project } from "@/types";
  *   Harvard University), the campus Sustainability Dashboard, Dairy CV and this platform.
  * Descriptions, objectives and milestones are summaries written for the website:
  * review them with the project leads before publishing.
- * Entries with isDemo: true are placeholders for the remaining projects (13 in total).
+ * Entries with isDemo: true are placeholders for the remaining projects (15+ in total).
  */
 export const projects: Project[] = [
   {

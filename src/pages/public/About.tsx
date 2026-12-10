@@ -1,8 +1,9 @@
-import { Compass, Eye, HeartHandshake, Lightbulb, ShieldCheck, Sprout, Target, Users } from "lucide-react";
+import { HeartHandshake, Lightbulb, ShieldCheck, Sprout, Target, Users } from "lucide-react";
 import { ImageReveal } from "@/components/animations/ImageReveal";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/Reveal";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SectionHeading } from "@/components/common/SectionHeading";
+import { GuidingStatement } from "@/components/sections/GuidingStatement";
 import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { images } from "@/data/images";
 import { site } from "@/data/site";
@@ -34,11 +35,11 @@ export default function About() {
           <ImageReveal src={images.team} alt="The Microcosm student team" className="aspect-[4/3] rounded-card shadow-lift" />
           <Reveal>
             <span className="eyebrow text-ocean">
-              <span className="h-px w-6 bg-ocean" aria-hidden /> Who we are
+              Who we are
             </span>
             <h2 className="mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-tight font-bold">A student team with real responsibility.</h2>
             <p className="mt-6 text-[1.05rem] leading-relaxed text-muted">
-              We are a team that grew through the Microcosm Amplified Track. Together we have worked on 13 projects across sustainability, livestock and
+              We are a team that grew through the Microcosm Amplified Track. Together we have worked on 15+ projects across sustainability, livestock and
               livelihood: a centralized Sustainability Dashboard for the campus, Dairy CV for dairy livestock, and computer vision for elephant conservation and
               human–elephant conflict mitigation with the Lakshmi Mittal and Family South Asia Institute, Harvard University.
             </p>
@@ -52,19 +53,7 @@ export default function About() {
       <section className="bg-white py-24 lg:py-32">
         <div className="container-page">
           <SectionHeading eyebrow="Vision, mission and approach" title="What guides our work." align="center" />
-          <Stagger className="mt-14 grid gap-6 md:grid-cols-3">
-            {[
-              { icon: Eye, title: "Vision", text: "A campus and community where sustainability decisions are guided by evidence, and where students lead the way." },
-              { icon: Target, title: "Mission", text: "Give students real responsibility on real projects, supported by mentors, data and responsible technology, to create measurable impact." },
-              { icon: Compass, title: "Our approach", text: "Learn by contributing. Plan monthly, deliver weekly, document everything. Share knowledge openly and protect data responsibly." },
-            ].map(({ icon: Icon, title, text }) => (
-              <StaggerItem key={title} className="rounded-card border border-line bg-cloud p-8">
-                <Icon className="size-7 text-ocean" aria-hidden />
-                <h3 className="mt-6 text-2xl font-bold">{title}</h3>
-                <p className="mt-3 leading-relaxed text-muted">{text}</p>
-              </StaggerItem>
-            ))}
-          </Stagger>
+          <GuidingStatement className="mx-auto mt-14 max-w-4xl" />
         </div>
       </section>
 

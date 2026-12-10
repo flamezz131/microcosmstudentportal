@@ -12,8 +12,8 @@ export function Logo({ tone = "dark", compact = false, className }: { tone?: "da
       </span>
       {!compact && (
         <span className={cn("flex flex-col leading-none transition-colors", tone === "light" ? "text-white" : "text-ink")}>
-          <span className="text-[0.62rem] font-semibold tracking-[0.2em] uppercase opacity-75">Sustainability</span>
-          <span className="font-display text-[1.02rem] font-bold tracking-[-0.02em]">Intelligence</span>
+          <span className="text-[0.62rem] font-semibold tracking-[0.2em] uppercase opacity-75">Kumaraguru Microcosm</span>
+          <span className="font-display text-[1.05rem] font-semibold">Smart Portal</span>
         </span>
       )}
     </span>

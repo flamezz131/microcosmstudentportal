@@ -1,11 +1,9 @@
-import { AboutSection } from "@/components/sections/home/AboutSection";
-import { AchievementsSection } from "@/components/sections/home/AchievementsSection";
-import { AmplifiedTracksSection } from "@/components/sections/home/AmplifiedTracksSection";
-import { CorePrograms } from "@/components/sections/home/CorePrograms";
-import { EventsSection } from "@/components/sections/home/EventsSection";
+import { TechResearchTeam } from "@/components/sections/home/TechResearchTeam";
 import { FeaturedProjects } from "@/components/sections/home/FeaturedProjects";
 import { FinalCTA } from "@/components/sections/home/FinalCTA";
-import { GetInvolvedSection } from "@/components/sections/home/GetInvolvedSection";
+import { MentorsSection } from "@/components/sections/home/MentorsSection";
+import { FeaturedStudents } from "@/components/sections/home/FeaturedStudents";
+import { JoinTheJourney } from "@/components/sections/home/JoinTheJourney";
 import { Hero } from "@/components/sections/home/Hero";
 import { ImpactGlance } from "@/components/sections/home/ImpactGlance";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -17,13 +15,11 @@ export default function Home() {
     <>
       <Hero />
       <ImpactGlance />
-      <AboutSection />
-      <CorePrograms />
-      <AmplifiedTracksSection />
-      <AchievementsSection />
+      <MentorsSection />
       <FeaturedProjects />
-      <EventsSection />
-      <GetInvolvedSection />
+      <TechResearchTeam />
+      <FeaturedStudents />
+      <JoinTheJourney />
       <FinalCTA />
     </>
   );

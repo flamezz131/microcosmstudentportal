@@ -1,11 +1,10 @@
 import { motion } from "motion/react";
-import { Reveal, Stagger, StaggerItem } from "@/components/animations/Reveal";
+import { Stagger, StaggerItem } from "@/components/animations/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
-import { ArrowNudge, ButtonLink } from "@/components/ui/button";
-import { audiences, journeySteps } from "@/data/involvement";
+import { journeySteps } from "@/data/involvement";
 import { inView } from "@/lib/motion";
 
-/** Participation journey (8 steps) and audience cards. */
+/** Participation journey (8 steps). The audience groups now sit in JoinTheJourney. */
 export function GetInvolvedSection() {
   return (
     <section aria-labelledby="involved-title" className="bg-white py-24 lg:py-32">
@@ -30,25 +29,6 @@ export function GetInvolvedSection() {
             ))}
           </Stagger>
         </div>
-
-        <Stagger className="mt-20 grid gap-6 md:grid-cols-3">
-          {audiences.map(({ icon: Icon, title, text, cta, to }) => (
-            <StaggerItem key={title}>
-              <motion.article whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 24 }} className="spotlight group flex h-full flex-col rounded-card border border-line bg-cloud p-8 transition-colors duration-300 hover:border-glow hover:bg-white hover:shadow-lift">
-                <span className="grid size-12 place-items-center rounded-[12px] bg-ocean text-white transition-transform duration-300 group-hover:-rotate-6">
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <h3 className="mt-6 text-2xl font-bold">{title}</h3>
-                <p className="mt-3 leading-relaxed text-muted">{text}</p>
-                <Reveal className="mt-auto pt-8">
-                  <ButtonLink to={to} variant="secondary" className="w-full justify-between">
-                    {cta} <ArrowNudge />
-                  </ButtonLink>
-                </Reveal>
-              </motion.article>
-            </StaggerItem>
-          ))}
-        </Stagger>
       </div>
     </section>
   );

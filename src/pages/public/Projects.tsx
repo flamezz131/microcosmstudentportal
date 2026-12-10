@@ -22,7 +22,7 @@ export default function Projects() {
       <PageHeader
         eyebrow="Projects"
         title="Ideas made useful through disciplined action."
-        lead="13 projects across campus sustainability, livestock, livelihood, environmental intelligence and AI. Featured projects are listed below; more are being added."
+        lead="15+ projects across campus sustainability, livestock, livelihood, environmental intelligence and AI. Featured projects are listed below; more are being added."
         crumbs={[{ label: "Home", to: "/" }, { label: "Projects" }]}
         image={images.solarFarm}
       />
@@ -53,7 +53,7 @@ export default function Projects() {
                   ))}
                 </Stagger>
               ) : (
-                <EmptyState title="No projects in this category yet" text="More of our 13 projects will be published here soon." />
+                <EmptyState title="No projects in this category yet" text="More of our 15+ projects will be published here soon." />
               ))}
           </div>
         </div>

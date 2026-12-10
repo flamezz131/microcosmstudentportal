@@ -10,9 +10,8 @@ export function Avatar({ initials, hue, size = "md", className }: { initials: st
     <span
       aria-hidden
       className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full font-display font-bold text-white", sizes[size], className)}
-      style={{ background: `radial-gradient(120% 120% at 25% 15%, hsl(${hue} 45% 52%) 0%, hsl(${hue} 55% 30%) 55%, hsl(${hue} 60% 16%) 100%)` }}
+      style={{ background: `hsl(${hue} 38% 30%)` }}
     >
-      <span className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgb(255_255_255/0.18),transparent_45%)]" />
       <span className="relative tracking-tight">{initials}</span>
     </span>
   );

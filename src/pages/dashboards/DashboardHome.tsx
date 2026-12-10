@@ -34,7 +34,7 @@ export function DashboardHome({ config }: { config: DashboardConfig }) {
         <p className="mt-2 max-w-2xl text-muted">{config.greeting}</p>
       </motion.div>
 
-      <motion.section variants={fadeUp} className="mt-8 rounded-card bg-[linear-gradient(120deg,#0a1a33_0%,#13294f_55%,#1f5ae0_130%)] p-6 text-white shadow-lift sm:p-8" aria-labelledby="focus-title">
+      <motion.section variants={fadeUp} className="mt-8 rounded-card bg-[linear-gradient(120deg,var(--color-navy)_0%,var(--color-tide)_55%,var(--color-ocean)_130%)] p-6 text-white shadow-lift sm:p-8" aria-labelledby="focus-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="focus-title" className="text-xl font-bold">
             {config.focusQuestion}

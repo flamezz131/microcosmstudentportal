@@ -10,7 +10,7 @@ import type { Student } from "@/types";
 export function StudentCard({ student, className }: { student: Student; className?: string }) {
   return (
     <motion.article whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 24 }} className={cn("spotlight group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-soft transition-shadow hover:shadow-lift", className)}>
-      <div className="relative flex h-36 items-end bg-[linear-gradient(135deg,#0a1a33_0%,#13294f_45%,#1f5ae0_80%,#14b8d4_120%)] px-6 pb-0">
+      <div className="relative flex h-36 items-end bg-[linear-gradient(135deg,var(--color-navy)_0%,var(--color-tide)_45%,var(--color-ocean)_80%,var(--color-aqua)_120%)] px-6 pb-0">
         <div className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:18px_18px]" aria-hidden />
         <Avatar initials={student.initials} hue={student.hue} size="lg" className="relative translate-y-1/2 ring-4 ring-white transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute top-4 right-4">{student.isDemo && <DemoBadge light />}</div>

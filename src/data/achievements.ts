@@ -53,10 +53,10 @@ export const achievements: Achievement[] = [
     isDemo: false,
   },
   {
-    id: "thirteen-projects",
-    title: "13 projects across sustainability and livelihood",
+    id: "fifteen-plus-projects",
+    title: "15+ projects across sustainability and livelihood",
     category: "Project Achievement",
-    summary: "From campus sustainability to livestock and livelihood, the team has worked on 13 projects that connect technology with real-world impact.",
+    summary: "From campus sustainability to livestock and livelihood, the team has worked on 15+ projects that connect technology with real-world impact.",
     date: "Portfolio",
     people: "Microcosm team",
     isDemo: false,

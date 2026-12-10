@@ -15,12 +15,12 @@ export function FinalCTA() {
       <motion.div style={{ y }} className="absolute inset-[-12%_0] -z-20">
         <SafeImage src={images.landscape} alt="" className="size-full object-cover object-[center_60%]" />
       </motion.div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(5_13_28/0.9),rgb(10_26_51/0.75)_50%,rgb(5_13_28/0.95))]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-abyss)_90%,transparent),color-mix(in_srgb,var(--color-navy)_75%,transparent)_50%,color-mix(in_srgb,var(--color-abyss)_95%,transparent))]" />
       <Reveal className="container-page text-center">
-        <span className="eyebrow justify-center text-glow">
-          <span className="h-px w-6 bg-glow" aria-hidden /> Begin your journey <span className="h-px w-6 bg-glow" aria-hidden />
+        <span className="sr-only">
+          Begin your journey 
         </span>
-        <h2 id="cta-title" className="mx-auto mt-5 max-w-3xl text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-bold">
+        <h2 id="cta-title" className="mx-auto max-w-3xl text-[clamp(2.6rem,6vw,5rem)] leading-[1] font-bold">
           Be Part of the Change.
         </h2>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/75">

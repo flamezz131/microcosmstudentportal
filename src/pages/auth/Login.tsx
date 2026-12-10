@@ -44,7 +44,7 @@ export default function Login() {
         <motion.div initial={{ scale: 1.1, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.4, ease: easeOut }} className="absolute inset-0 -z-20">
           <SafeImage src={images.laptopsTeam} alt="" loading="eager" className="size-full object-cover" />
         </motion.div>
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(5_13_28/0.5),rgb(5_13_28/0.94)_72%)]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-abyss)_50%,transparent),color-mix(in_srgb,var(--color-abyss)_94%,transparent)_72%)]" />
         <Link to="/" aria-label="Back to the public website">
           <Logo tone="light" />
         </Link>

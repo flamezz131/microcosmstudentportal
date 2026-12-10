@@ -6,7 +6,7 @@ export function SafeImage({ className, alt, onError, ...props }: ImgHTMLAttribut
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <div role="img" aria-label={alt} className={cn("bg-[radial-gradient(120%_120%_at_20%_10%,#14b8d4_0%,#1f5ae0_40%,#0a1a33_100%)]", className)} />
+      <div role="img" aria-label={alt} className={cn("bg-[radial-gradient(120%_120%_at_20%_10%,var(--color-aqua)_0%,var(--color-ocean)_40%,var(--color-navy)_100%)]", className)} />
     );
   }
   return (

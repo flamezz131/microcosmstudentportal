@@ -6,7 +6,6 @@ import { Logo } from "@/components/common/Logo";
 import { MobileNav } from "@/components/navigation/MobileNav";
 import { ButtonLink } from "@/components/ui/button";
 import { mainNav } from "@/data/site";
-import { useScrolled } from "@/hooks/useScrolled";
 import { activeGroup } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import type { NavGroup } from "@/types";
@@ -16,7 +15,6 @@ import type { NavGroup } from "@/types";
  * solid once the page scrolls. Desktop dropdowns open on hover, click or keyboard.
  */
 export function Navbar() {
-  const scrolled = useScrolled(24);
   const { pathname, search, hash } = useLocation();
   // Menu state is tagged with the route it was opened on, so any navigation closes menus
   // without an effect (derived state instead of setState-in-effect).
@@ -26,7 +24,18 @@ export function Navbar() {
   const mobileOpen = menu.route === routeKey && menu.mobile;
   const setOpenMenu = (desktop: string | null) => setMenu({ route: routeKey, desktop, mobile: false });
   const setMobileOpen = (mobile: boolean) => setMenu({ route: routeKey, desktop: null, mobile });
-  const solid = scrolled || mobileOpen;
+  // On the home page the bar is hidden when the page opens and slides in once you start scrolling.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  // Only the home page starts without the bar; every inner page keeps it visible.
+  const isHome = pathname === "/";
+  const hideBar = isHome && !scrolled && !openMenu && !mobileOpen;
+  const solid = false; // the bar is always deep indigo, so the links stay light
   const current = activeGroup(pathname);
 
   return (
@@ -35,16 +44,16 @@ export function Navbar() {
         Skip to content
       </a>
       <motion.header
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        initial={isHome ? { y: "-100%", opacity: 1 } : { y: -24, opacity: 0 }}
+        animate={{ y: hideBar ? "-100%" : 0, opacity: 1 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300",
-          solid ? "border-b border-line/80 bg-white/88 shadow-[0_8px_30px_-18px_rgb(10_26_51/0.35)] backdrop-blur-xl" : "border-b border-transparent bg-transparent",
+          "border-b border-white/10 bg-navy",
         )}
       >
         <div className="container-page flex h-[4.5rem] items-center gap-6">
-          <Link to="/" aria-label="Sustainability Intelligence: home" className="shrink-0 rounded-md">
+          <Link to="/" aria-label="Kumaraguru Microcosm Smart Portal: home" className="shrink-0 rounded-md">
             <Logo tone={solid ? "dark" : "light"} />
           </Link>
 
@@ -85,7 +94,7 @@ function NavItem({ group, solid, active, open, setOpen }: { group: NavGroup; sol
   const ref = useRef<HTMLLIElement>(null);
   const base = cn("relative flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors", solid ? "text-ink/80 hover:text-ink" : "text-white/80 hover:text-white", active && (solid ? "text-ocean" : "text-white"));
   const indicator = active && (
-    <motion.span layoutId="nav-active" className={cn("absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full", solid ? "bg-brand" : "bg-glow shadow-[0_0_12px_rgb(127_227_242/0.8)]")} transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+    <motion.span layoutId="nav-active" className={cn("absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full", solid ? "bg-brand" : "bg-white")} transition={{ type: "spring", stiffness: 380, damping: 32 }} />
   );
 
   // Close the dropdown on Escape or when focus leaves it.

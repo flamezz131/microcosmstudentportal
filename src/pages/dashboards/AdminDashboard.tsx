@@ -14,7 +14,7 @@ export default function AdminDashboard() {
         ],
         tiles: [
           { label: "People", value: "58", note: "Students, mentors, staff" },
-          { label: "Projects", value: "13", note: "Across all programs" },
+          { label: "Projects", value: "15+", note: "Across all programs" },
           { label: "Pending approvals", value: "2", note: "Permissions" },
           { label: "Upcoming events", value: "4", note: "Next 90 days" },
         ],

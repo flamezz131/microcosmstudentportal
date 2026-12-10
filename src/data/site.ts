@@ -6,7 +6,7 @@ import type { NavGroup } from "@/types";
  * (launch-event photographs and the Tech & Research Team recruitment poster).
  */
 export const site = {
-  name: "Sustainability Intelligence",
+  name: "Kumaraguru Microcosm Tech and Research Team Smart Portal",
   tagline: "Research · Learning · Action",
   // VERIFIED: shown on the launch-event banner and recruitment poster.
   organization: "Microcosm",

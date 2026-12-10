@@ -19,7 +19,7 @@ export function PageHeader({ eyebrow, title, lead, crumbs, image, children }: { 
           <motion.div className="absolute inset-0 -z-20" initial={{ scale: 1.14 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: easeOut }}>
             <SafeImage src={image} alt="" loading="eager" className="size-full object-cover opacity-40" />
           </motion.div>
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#0a1a33_15%,rgb(10_26_51/0.84)_55%,rgb(10_26_51/0.5))]" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--color-navy)_15%,color-mix(in_srgb,var(--color-navy)_84%,transparent)_55%,color-mix(in_srgb,var(--color-navy)_50%,transparent))]" />
         </>
       )}
       <div className="pointer-events-none absolute -top-40 -right-32 -z-10 size-[520px] animate-aurora rounded-full bg-sky/30 blur-[120px]" aria-hidden />
@@ -45,8 +45,7 @@ export function PageHeader({ eyebrow, title, lead, crumbs, image, children }: { 
           </ol>
         </nav>
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: easeOut, delay: 0.3 }} className="mt-10 max-w-3xl">
-          <span className="eyebrow text-glow">
-            <span className="h-px w-6 bg-glow" aria-hidden />
+          <span className="sr-only">
             {eyebrow}
           </span>
           {/* Mask reveal: the title slides up from behind an invisible edge. */}

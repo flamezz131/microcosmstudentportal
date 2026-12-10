@@ -24,14 +24,13 @@ export function SectionHeading({
 }) {
   const light = tone === "light";
   const eyebrowEl = (
-    <span className={cn("eyebrow", light ? "text-glow" : "text-ocean")}>
-      <span className={cn("h-px w-6", light ? "bg-glow" : "bg-ocean")} aria-hidden />
+    <span className="sr-only">
       {eyebrow}
     </span>
   );
   // Mask reveal: the title rises from behind the bottom edge of its own box when scrolled into view.
   const titleEl = (
-    <h2 className={cn("mt-4 overflow-hidden pb-[0.12em] text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.04] font-bold", light ? "text-white" : "text-ink")}>
+    <h2 className={cn("overflow-hidden pb-[0.12em] text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.04] font-bold", light ? "text-white" : "text-ink")}>
       <motion.span className="block" initial={{ y: "105%" }} whileInView={{ y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }} transition={{ duration: 0.9, ease: easeOut, delay: 0.08 }}>
         {title}
       </motion.span>

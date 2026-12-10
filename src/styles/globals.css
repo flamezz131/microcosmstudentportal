@@ -28,13 +28,13 @@
   --color-line: #e3e8ef;
   --color-amber: #b45309; /* "Demo" labels and warnings only */
 
-  /* Typography */
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Typography: Raleway for headings, Source Sans 3 for text */
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Raleway", ui-sans-serif, system-ui, sans-serif;
 
   /* Radii: restrained */
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 8px;
+  --radius-control: 4px;
 
   /* Elevation: cool, blue-tinted shadows */
   --shadow-soft: 0 1px 2px rgb(10 26 51 / 0.04), 0 8px 24px -12px rgb(10 26 51 / 0.14);
@@ -72,26 +72,31 @@
   --border: var(--color-line);
   --ring: var(--color-aqua);
   --radius: var(--radius-control);
-  --brand-gradient: linear-gradient(120deg, #14b8d4 0%, #2f6df6 55%, #1f4fd8 100%);
+  --brand-gradient: linear-gradient(120deg, var(--color-aqua) 0%, var(--color-sky) 55%, var(--color-ocean-dark) 100%);
 }
 
 @layer base {
   html {
+    font-size: 106.25%; /* Source Sans 3 runs small, so the whole scale is nudged up */
     scroll-behavior: smooth;
+    scrollbar-color: var(--color-ocean) var(--color-cloud);
+    caret-color: var(--color-ocean);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
   body {
     @apply bg-cloud font-sans text-ink;
-    font-feature-settings: "cv11", "ss01";
   }
   h1,
   h2,
   h3,
   h4 {
     @apply font-display text-balance;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.01em;
+  }
+  .font-display {
+    font-variant-numeric: lining-nums;
   }
   p {
     @apply text-pretty;
@@ -127,17 +132,14 @@
   }
   /* Gradient text for highlighted words on dark surfaces. */
   .text-gradient {
-    background-image: linear-gradient(100deg, #7fe3f2 0%, #8ab4ff 60%, #c7d7ff 100%);
+    background-image: linear-gradient(100deg, var(--color-glow) 0%, color-mix(in srgb, var(--color-glow) 55%, var(--color-sky)) 60%, color-mix(in srgb, var(--color-glow) 40%, white) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   /* Gradient text on light surfaces. */
   .text-gradient-ocean {
-    background-image: linear-gradient(100deg, #0e9fbf 0%, #1f5ae0 70%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-ocean);
   }
 
   /*
@@ -149,6 +151,7 @@
     isolation: isolate;
   }
   .spotlight::before {
+    display: none;
     content: "";
     position: absolute;
     inset: 0;
@@ -172,6 +175,7 @@
     overflow: hidden;
   }
   .shine::after {
+    display: none;
     content: "";
     position: absolute;
     inset: 0;
@@ -190,6 +194,7 @@
     isolation: isolate;
   }
   .grain::after {
+    display: none;
     content: "";
     position: absolute;
     inset: 0;
@@ -200,6 +205,7 @@
   }
   /* Faint grid lines on dark sections. */
   .grid-lines {
+    display: none;
     background-image:
       linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
@@ -226,5 +232,65 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/*
+ * Two colour modes: "night" (Night Lab, deep forest with peacock links) and "field" (Field Journal, pale paper, forest green and peacock green).
+ * They only change the colour tokens above, so every component re-colours itself.
+ * The mode is set on <html data-theme="..."> by the ThemeSwitcher (and by a tiny script in index.html before paint).
+ */
+html[data-theme="field"] {
+  --color-abyss: #0b1b12;
+  --color-navy: #12281c;
+  --color-tide: #1c3d2a;
+  --color-ocean: #1f5b3a;
+  --color-ocean-dark: #174a2f;
+  --color-aqua: #0b7a80;
+  --color-sky: #2a7049;
+  --color-glow: #b7e0c2;
+  --color-frost: #e1eee5;
+  --color-cloud: #f3f8f4;
+  --color-ink: #12281c;
+  --color-muted: #56695d;
+  --color-line: #d6e3da;
+  --color-amber: #8a6b1e;
+}
+html[data-theme="night"] {
+  --color-abyss: #08140d;
+  --color-navy: #0f2217;
+  --color-tide: #173222;
+  --color-ocean: #7fd0d4;
+  --color-ocean-dark: #1f5b3a;
+  --color-aqua: #4fb3bb;
+  --color-sky: #2f7a50;
+  --color-glow: #b7e0c2;
+  --color-frost: #14281c;
+  --color-cloud: #0f2217;
+  --color-ink: #e0f0e5;
+  --color-muted: #8fae9b;
+  --color-line: #20392a;
+  --color-amber: #d6b561;
+  color-scheme: dark;
+}
+/* Surfaces that are plain white in the light mode become dark cards at night (white buttons stay white). */
+html[data-theme="night"] .bg-white:not(.shine) {
+  background-color: #14281c;
+}
+html[data-theme="night"] .bg-white\/88 {
+  background-color: rgb(15 34 23 / 0.88);
+}
+html[data-theme="night"] .text-navy:not(.bg-white) {
+  color: var(--color-ink);
+}
+
+/* Endless sideways movement for a strip that holds the same items twice (moves by half its own width). */
+@keyframes mc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
