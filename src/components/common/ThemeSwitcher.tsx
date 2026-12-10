@@ -45,7 +45,6 @@ export function ThemeSwitcher() {
 
   useEffect(() => {
     if (!auto) return;
-    setLeft(SECONDS);
     const id = window.setInterval(() => {
       setLeft((s) => {
         if (s > 1) return s - 1;
@@ -79,6 +78,7 @@ export function ThemeSwitcher() {
         aria-pressed={auto}
         onClick={() => {
           const next = !auto;
+          setLeft(SECONDS);
           setAuto(next);
           write("mc-auto", next ? "on" : "off");
         }}

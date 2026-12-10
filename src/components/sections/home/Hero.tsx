@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { SafeImage } from "@/components/common/SafeImage";
 import { ArrowNudge, ButtonLink } from "@/components/ui/button";
@@ -11,10 +12,28 @@ import { easeOut } from "@/lib/motion";
  * text over one large bold line, and two square buttons, all anchored bottom-left.
  */
 export function Hero() {
+  // Background video: put the file at public/videos/hero.mp4. If it is missing or cannot play, the photograph stays.
+  const [videoFailed, setVideoFailed] = useState(false);
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-abyss text-white" aria-labelledby="hero-title">
       <div className="absolute inset-0 -z-20">
         <SafeImage src={images.fieldResearch} alt="" loading="eager" fetchPriority="high" className="size-full object-cover object-right" />
+        {!videoFailed && (
+          <video
+            className="absolute inset-0 size-full object-cover object-right motion-reduce:hidden"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            poster={images.fieldResearch}
+            aria-hidden
+            tabIndex={-1}
+            onError={() => setVideoFailed(true)}
+          >
+            <source src="/videos/hero.mp4" type="video/mp4" onError={() => setVideoFailed(true)} />
+          </video>
+        )}
       </div>
       {/* Teal-green tint: darker at the bottom and on the left, where the text sits, so the photograph shows on the right */}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-abyss)_92%,transparent)_0%,color-mix(in_srgb,var(--color-abyss)_45%,transparent)_45%,color-mix(in_srgb,var(--color-navy)_18%,transparent)_100%)]" />
