@@ -52,7 +52,7 @@ export function FeaturedProjects() {
             {featured.map((p) => (
               <li key={p.slug} className="group min-w-0 overflow-hidden rounded-xl transition-[flex-grow] duration-700 ease-[var(--ease-out-expo)] max-lg:min-h-[19rem] lg:flex-[1_1_0%] lg:hover:flex-[2.6_1_0%] lg:focus-within:flex-[2.6_1_0%]">
                 <Link to={`/projects/${p.slug}`} className="relative block size-full min-h-[19rem] ring-1 ring-inset ring-white/0 transition-shadow duration-500 group-hover:ring-white/30 focus-visible:outline-offset-[-4px]">
-                  <SafeImage src={p.image} alt={p.imageAlt} className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105" />
+                  <SafeImage src={p.image} alt={p.imageAlt} style={{ objectPosition: p.imagePosition }} className="absolute inset-0 size-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-abyss/95 via-navy/35 to-abyss/20 transition-colors duration-500" aria-hidden />
 
                   {/* Top row: number and status */}

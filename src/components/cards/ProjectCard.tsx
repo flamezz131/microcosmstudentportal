@@ -18,7 +18,7 @@ export function ProjectCard({ project, className, large = false }: { project: Pr
   return (
     <motion.article whileHover={{ y: -6 }} transition={{ type: "spring", stiffness: 300, damping: 24 }} className={cn("spotlight group relative flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-white shadow-soft transition-shadow duration-300 hover:shadow-lift", className)}>
       <div className={cn("relative overflow-hidden", large ? "aspect-[16/10]" : "aspect-[4/3]")}>
-        <SafeImage src={project.image} alt={project.imageAlt} className="size-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
+        <SafeImage src={project.image} alt={project.imageAlt} style={{ objectPosition: project.imagePosition }} className="size-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-abyss/50 via-transparent to-transparent" />
         <div className="absolute top-4 left-4 flex gap-2">
           <Badge tone="light">{project.category}</Badge>

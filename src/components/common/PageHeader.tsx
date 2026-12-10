@@ -11,13 +11,13 @@ export interface Crumb {
 }
 
 /** Dark page header with breadcrumbs, used by every inner public page. The navbar sits transparently on top. */
-export function PageHeader({ eyebrow, title, lead, crumbs, image, children }: { eyebrow: string; title: ReactNode; lead?: ReactNode; crumbs: Crumb[]; image?: string; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, lead, crumbs, image, imagePosition, children }: { eyebrow: string; title: ReactNode; lead?: ReactNode; crumbs: Crumb[]; image?: string; imagePosition?: string; children?: ReactNode }) {
   return (
     <header className="grain relative overflow-hidden bg-navy pt-36 pb-16 text-white sm:pt-40 sm:pb-20">
       {image && (
         <>
           <motion.div className="absolute inset-0 -z-20" initial={{ scale: 1.14 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: easeOut }}>
-            <SafeImage src={image} alt="" loading="eager" className="size-full object-cover opacity-40" />
+            <SafeImage src={image} alt="" loading="eager" style={{ objectPosition: imagePosition }} className="size-full object-cover opacity-40" />
           </motion.div>
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--color-navy)_15%,color-mix(in_srgb,var(--color-navy)_84%,transparent)_55%,color-mix(in_srgb,var(--color-navy)_50%,transparent))]" />
         </>

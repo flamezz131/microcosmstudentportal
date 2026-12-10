@@ -12,6 +12,7 @@ export function ImageReveal({
   alt,
   className,
   imgClassName,
+  objectPosition,
   direction = "up",
   priority = false,
 }: {
@@ -19,6 +20,7 @@ export function ImageReveal({
   alt: string;
   className?: string;
   imgClassName?: string;
+  objectPosition?: string;
   direction?: "up" | "left";
   priority?: boolean;
 }) {
@@ -38,7 +40,7 @@ export function ImageReveal({
         viewport={inView}
         transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
       >
-        <SafeImage src={src} alt={alt} loading={priority ? "eager" : "lazy"} className={cn("size-full object-cover", imgClassName)} />
+        <SafeImage src={src} alt={alt} loading={priority ? "eager" : "lazy"} style={{ objectPosition }} className={cn("size-full object-cover", imgClassName)} />
       </motion.div>
     </motion.div>
   );

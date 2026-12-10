@@ -57,6 +57,7 @@ export const projects: Project[] = [
     status: "Active",
     image: images.dairyCow,
     imageAlt: "Dairy cow in a field (reference photo)",
+    imagePosition: "8% 50%",
     objectives: ["Use camera imagery to support dairy cattle monitoring", "Reduce manual observation effort for caretakers", "Connect livestock work with farmer livelihoods"],
     methods: ["Image data collection", "Computer vision models", "Field testing"],
     team: [],

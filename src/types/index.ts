@@ -51,6 +51,8 @@ export interface Project extends Provenance {
   status: ProjectStatus;
   image: string;
   imageAlt: string;
+  /** CSS object-position for the cover image, to keep the subject (for example an animal's face) in frame. */
+  imagePosition?: string;
   /** Collaborating institution, when there is one. */
   partner?: string;
   objectives: string[];

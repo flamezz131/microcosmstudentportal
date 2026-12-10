@@ -29,7 +29,7 @@ export default function ProjectDetails() {
 
   return (
     <>
-      <PageHeader eyebrow={project.category} title={project.title} lead={project.summary} crumbs={[{ label: "Home", to: "/" }, { label: "Projects", to: "/projects" }, { label: project.title }]} image={project.image}>
+      <PageHeader eyebrow={project.category} title={project.title} lead={project.summary} crumbs={[{ label: "Home", to: "/" }, { label: "Projects", to: "/projects" }, { label: project.title }]} image={project.image} imagePosition={project.imagePosition}>
         <div className="flex flex-wrap gap-2">
           <Badge tone="light">Status: {project.status}</Badge>
           {program && <Badge tone="light">{program.title}</Badge>}
@@ -40,7 +40,7 @@ export default function ProjectDetails() {
       <section className="py-16 lg:py-24">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_20rem]">
           <article className="space-y-12">
-            <ImageReveal src={project.image} alt={project.imageAlt} className="aspect-[16/9] rounded-card shadow-lift" />
+            <ImageReveal src={project.image} alt={project.imageAlt} objectPosition={project.imagePosition} className="aspect-[16/9] rounded-card shadow-lift" />
             <Reveal>
               <h2 className="text-2xl font-bold">Overview</h2>
               <p className="mt-4 text-[1.05rem] leading-relaxed text-muted">{project.description}</p>
