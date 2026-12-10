@@ -50,7 +50,7 @@ export function ImpactGlance() {
   const { status, data } = useAsync(contentService.listMetrics, []);
   const [lead, ...rest] = data ?? [];
   return (
-    <section id="impact" aria-labelledby="impact-title" className="relative overflow-hidden bg-[#dbe8dc] pb-24 text-ink lg:pb-28 [html[data-theme=night]_&]:bg-[#17261e]">
+    <section id="impact" aria-labelledby="impact-title" className="relative overflow-hidden bg-[#dbe8dc] pt-14 pb-24 text-ink lg:pb-28 [html[data-theme=night]_&]:bg-[#17261e]">
       {/* fine grid + soft light, so the band feels like a live instrument panel */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,var(--color-ink)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-ink)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(70%_80%_at_30%_40%,black,transparent)]"
@@ -59,15 +59,12 @@ export function ImpactGlance() {
       <div className="pointer-events-none absolute -top-24 -left-24 size-[28rem] rounded-full bg-ocean/10 blur-3xl" aria-hidden />
 
       <div className="container-page relative">
-        <div className="flex flex-col gap-3 border-t border-ocean/20 pt-14 md:flex-row md:items-end md:justify-between">
-          <h2 id="impact-title" className="inline-flex text-[0.72rem] font-semibold tracking-[0.16em] text-ocean uppercase">
-            Impact at a glance
-          </h2>
-          <p className="max-w-md text-xs text-muted">Figures marked “Illustrative” are placeholders until the organization confirms them.</p>
-        </div>
+        <h2 id="impact-title" className="sr-only">
+          Impact at a glance
+        </h2>
 
         {status === "success" && lead ? (
-          <div className="mt-12 grid items-center gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+          <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
             <Reveal>
               <p className="font-display text-ocean text-[clamp(7rem,18vw,14rem)] leading-[0.85] font-bold tracking-[-0.04em] tabular-nums">
                 <CountUp value={lead.value} suffix={lead.suffix} duration={2.2} />
@@ -83,7 +80,7 @@ export function ImpactGlance() {
             </ul>
           </div>
         ) : (
-          <div className="mt-12 h-64 animate-pulse rounded-card bg-white/50" role="status" aria-label="Loading figures" />
+          <div className="h-64 animate-pulse rounded-card bg-white/50" role="status" aria-label="Loading figures" />
         )}
       </div>
     </section>
