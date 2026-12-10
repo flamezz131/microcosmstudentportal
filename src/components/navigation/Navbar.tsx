@@ -67,7 +67,7 @@ export function Navbar() {
 
           <div className="ml-auto hidden items-center gap-2 lg:ml-0 lg:flex">
             <Link to="/get-involved" className={cn("rounded-md px-3 py-2 text-sm font-medium transition-colors", solid ? "text-ink hover:text-ocean" : "text-white/85 hover:text-white")}>
-              Get Involved
+              Partner With Us
             </Link>
             <ButtonLink to="/login" size="sm" variant={solid ? "primary" : "light"} className="px-4">
               Login <ArrowRight className="transition-transform group-hover/btn:translate-x-0.5" />
@@ -172,7 +172,7 @@ function NavItem({ group, solid, active, open, setOpen }: { group: NavGroup; sol
                 ))}
               </ul>
               <Link to={group.to} className="mt-1 flex items-center justify-between rounded-[10px] bg-frost px-3 py-2.5 text-[0.8rem] font-semibold text-ocean transition-colors hover:bg-glow/50">
-                View all {group.label.toLowerCase()} <ArrowRight className="size-3.5" aria-hidden />
+                Explore {group.label.toLowerCase()} <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </div>
           </motion.div>

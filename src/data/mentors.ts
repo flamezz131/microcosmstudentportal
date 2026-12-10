@@ -19,16 +19,16 @@ export const avp = {
   initials: "AVP",
   title: "AVP · Kumaraguru Institutions",
   about: [
-    "Write about the AVP here: their role at Kumaraguru Institutions, their background and experience.",
-    "Add a second paragraph here: how they guide and support the Microcosm Tech and Research Team, and what they hope the team achieves.",
+    "Guides the Microcosm Tech and Research Team on behalf of Kumaraguru Institutions.",
+    "Supports the team's research, projects and student development. A fuller profile will be added here.",
   ],
-  note: "A short note from the AVP on why this work matters, and where the team should go next, will appear here.",
+  note: "A short note from the AVP will appear here.",
   isDemo: true,
 };
 
 export const mentors: Mentor[] = [
-  { id: "m1", name: "Mentor name", initials: "M1", role: "Faculty mentor", details: "Write the mentor's department, area of expertise and how they guide the team.", hue: 205, isDemo: true },
-  { id: "m2", name: "Mentor name", initials: "M2", role: "Faculty mentor", details: "Write the mentor's department, area of expertise and how they guide the team.", hue: 178, isDemo: true },
-  { id: "m3", name: "Mentor name", initials: "M3", role: "Domain expert", details: "Write the mentor's organisation, area of expertise and how they guide the team.", hue: 222, isDemo: true },
-  { id: "m4", name: "Mentor name", initials: "M4", role: "Research mentor", details: "Write the mentor's research area, institution and how they guide the team.", hue: 192, isDemo: true },
+  { id: "m1", name: "Mentor name", initials: "M1", role: "Faculty mentor", details: "Faculty mentor who guides the team's projects and research. A fuller profile will be added here.", hue: 205, isDemo: true },
+  { id: "m2", name: "Mentor name", initials: "M2", role: "Faculty mentor", details: "Faculty mentor who reviews milestones and supports student teams. A fuller profile will be added here.", hue: 178, isDemo: true },
+  { id: "m3", name: "Mentor name", initials: "M3", role: "Domain expert", details: "Domain expert who shares industry and field experience with the team. A fuller profile will be added here.", hue: 222, isDemo: true },
+  { id: "m4", name: "Mentor name", initials: "M4", role: "Research mentor", details: "Research mentor who helps the team plan and carry out research. A fuller profile will be added here.", hue: 192, isDemo: true },
 ];

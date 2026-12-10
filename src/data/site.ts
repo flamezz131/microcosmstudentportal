@@ -19,7 +19,7 @@ export const site = {
     students: "Email to be confirmed",
     partnerships: "Email to be confirmed",
     phone: "Phone to be confirmed",
-    address: "Kumaraguru Institutions campus · address to be confirmed",
+    address: "Kumaraguru College of Technology, Chinnavedampatti, Coimbatore 641 049, Tamil Nadu",
   },
   social: [
     { label: "LinkedIn", href: "#" },
@@ -48,9 +48,9 @@ export const whyJoin = [
 
 export const mainNav: NavGroup[] = [
   { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
+  { label: "The Institution", to: "/about" },
   {
-    label: "Programs",
+    label: "Capabilities",
     to: "/programs",
     children: [
       { label: "Amplified Tracks", to: "/amplified-tracks", description: "Mentored student development pathway" },
@@ -61,7 +61,7 @@ export const mainNav: NavGroup[] = [
     ],
   },
   {
-    label: "Impact",
+    label: "Results",
     to: "/achievements",
     children: [
       { label: "Student Achievements", to: "/achievements", description: "Hackathons, research and leadership" },
@@ -71,7 +71,7 @@ export const mainNav: NavGroup[] = [
     ],
   },
   {
-    label: "Projects",
+    label: "Solutions",
     to: "/projects",
     children: [
       { label: "Explore Projects", to: "/projects", description: "The full project portfolio" },
@@ -84,16 +84,16 @@ export const mainNav: NavGroup[] = [
 
 export const footerNav = [
   {
-    title: "Organization",
+    title: "The Institution",
     links: [
       { label: "About us", to: "/about" },
-      { label: "Get involved", to: "/get-involved" },
+      { label: "Partner with us", to: "/get-involved" },
       { label: "Contact", to: "/contact" },
-      { label: "Portal login", to: "/login" },
+      { label: "Login", to: "/login" },
     ],
   },
   {
-    title: "Programs",
+    title: "Capabilities",
     links: [
       { label: "Amplified Tracks", to: "/amplified-tracks" },
       { label: "Campus Sustainability", to: "/programs/campus-sustainability" },
@@ -102,7 +102,7 @@ export const footerNav = [
     ],
   },
   {
-    title: "Work & impact",
+    title: "Results and solutions",
     links: [
       { label: "Projects", to: "/projects" },
       { label: "Student achievements", to: "/achievements" },

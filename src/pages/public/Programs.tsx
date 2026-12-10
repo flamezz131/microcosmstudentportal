@@ -18,7 +18,7 @@ export default function Programs() {
         title="Where learning meets responsibility."
         lead="Amplified Tracks develops people; our four program areas give that development real work to do."
         crumbs={[{ label: "Home", to: "/" }, { label: "Programs" }]}
-        image={images.solarClose}
+        image={images.team}
       />
       <section className="py-20 lg:py-28">
         <div className="container-page">

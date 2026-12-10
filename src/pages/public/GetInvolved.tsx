@@ -74,7 +74,7 @@ export default function GetInvolved() {
         title="Find your place in the work."
         lead="Whether you are building skills, sharing expertise or proposing a partnership, there is a clear path to contribution."
         crumbs={[{ label: "Home", to: "/" }, { label: "Get Involved" }]}
-        image={images.volunteer}
+        image={images.launchCrowd}
       />
 
       {/* Pick a path: three text tabs, a photo, and a tinted panel */}

@@ -13,7 +13,7 @@ export function FinalCTA() {
   return (
     <section ref={ref} aria-labelledby="cta-title" className="grain relative overflow-hidden bg-abyss py-28 text-white lg:py-40">
       <motion.div style={{ y }} className="absolute inset-[-12%_0] -z-20">
-        <SafeImage src={images.landscape} alt="" className="size-full object-cover object-[center_60%]" />
+        <SafeImage src={images.launchCrowd} alt="" className="size-full object-cover object-[center_60%]" />
       </motion.div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-abyss)_90%,transparent),color-mix(in_srgb,var(--color-navy)_75%,transparent)_50%,color-mix(in_srgb,var(--color-abyss)_95%,transparent))]" />
       <Reveal className="container-page text-center">

@@ -1,14 +1,32 @@
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/common/Logo";
+import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { footerNav, site } from "@/data/site";
 
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="grain relative overflow-hidden bg-abyss text-white">
-      <div className="pointer-events-none absolute -bottom-48 -left-24 -z-10 size-[520px] rounded-full bg-ocean/40 blur-[140px]" aria-hidden />
-      <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:py-20">
+    <footer className="relative overflow-hidden bg-abyss text-white">
+      {/* Closing line with two actions */}
+      <div className="border-b border-white/10">
+        <div className="container-page flex flex-col gap-8 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-20">
+          <p className="max-w-3xl tracking-[-0.01em]">
+            <span className="block text-[clamp(1.2rem,2.2vw,1.9rem)] leading-tight font-light text-glow">Students, mentors and partners,</span>
+            <span className="mt-1.5 block text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.05] font-semibold">building for communities.</span>
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink to="/get-involved" variant="light" size="lg">
+              Get Involved <ArrowNudge />
+            </ButtonLink>
+            <ButtonLink to="/contact" variant="outline-light" size="lg">
+              Contact the team
+            </ButtonLink>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:py-16">
         <div className="max-w-sm">
           <Logo tone="light" />
           <p className="mt-5 text-sm leading-relaxed text-white/65">
@@ -19,10 +37,10 @@ export function Footer() {
           </p>
           <ul className="mt-6 space-y-2.5 text-sm text-white/65">
             <li className="flex items-center gap-2.5">
-              <Mail className="size-4 text-glow" aria-hidden /> {site.contact.general}
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Phone className="size-4 text-glow" aria-hidden /> {site.contact.phone}
+              <Mail className="size-4 text-glow" aria-hidden />
+              <Link to="/contact" className="transition-colors hover:text-white">
+                Write to us through the contact form
+              </Link>
             </li>
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 size-4 shrink-0 text-glow" aria-hidden /> {site.contact.address}
@@ -31,7 +49,7 @@ export function Footer() {
         </div>
         {footerNav.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="text-xs font-semibold tracking-[0.16em] text-glow uppercase">{col.title}</h2>
+            <h2 className="border-b border-white/15 pb-3 text-sm font-semibold text-glow">{col.title}</h2>
             <ul className="mt-5 space-y-3">
               {col.links.map((l) => (
                 <li key={l.to}>
@@ -44,8 +62,14 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+
+      {/* Large wordmark, cropped at the bottom edge */}
+      <div aria-hidden className="pointer-events-none -mb-[0.16em] select-none overflow-hidden px-4 text-center font-display text-[clamp(3.5rem,16.5vw,17rem)] leading-[0.9] font-semibold tracking-[-0.03em] text-white/[0.07]">
+        Microcosm
+      </div>
+
+      <div className="relative border-t border-white/10 bg-abyss">
+        <div className="container-page flex flex-col gap-4 py-6 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {site.name} · {site.organization}, {site.institution}
           </p>

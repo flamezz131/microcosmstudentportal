@@ -20,11 +20,11 @@ describe("utils", () => {
 describe("activeGroup", () => {
   it.each([
     ["/", "Home"],
-    ["/about", "About"],
-    ["/amplified-tracks", "Programs"],
-    ["/programs/livestock", "Programs"],
-    ["/events", "Impact"],
-    ["/projects/dairy-cv", "Projects"],
+    ["/about", "The Institution"],
+    ["/amplified-tracks", "Capabilities"],
+    ["/programs/livestock", "Capabilities"],
+    ["/events", "Results"],
+    ["/projects/dairy-cv", "Solutions"],
     ["/contact", null],
   ])("%s → %s", (path, group) => {
     expect(activeGroup(path)).toBe(group);

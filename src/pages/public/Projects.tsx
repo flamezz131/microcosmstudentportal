@@ -24,7 +24,7 @@ export default function Projects() {
         title="Ideas made useful through disciplined action."
         lead="15+ projects across campus sustainability, livestock, livelihood, environmental intelligence and AI. Featured projects are listed below; more are being added."
         crumbs={[{ label: "Home", to: "/" }, { label: "Projects" }]}
-        image={images.solarFarm}
+        image={images.fieldResearch}
       />
       <section className="py-16 lg:py-24">
         <div className="container-page">
