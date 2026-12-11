@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Reveal } from "@/components/animations/Reveal";
+import { SplitText } from "@/components/animations/SplitText";
+import { easeOut } from "@/lib/motion";
 import { SafeImage } from "@/components/common/SafeImage";
 import { PillarCarousel } from "@/components/sections/home/PillarCarousel";
 import { DemoBadge } from "@/components/ui/badge";
@@ -52,13 +54,13 @@ export function TechResearchTeam() {
   return (
     <section id="tech-research" aria-labelledby="tech-title" className="bg-cloud py-20 lg:py-28">
       <div className="container-page">
-        <Reveal className="text-center">
+        <div className="text-center">
           <h2 id="tech-title" className="text-[clamp(2rem,4vw,3rem)] leading-tight font-bold tracking-[-0.01em] text-ink">
-            Tech and Research Team
+            <SplitText text="Tech and Research Team" />
           </h2>
-        </Reveal>
+        </div>
 
-        <div role="tablist" aria-label="Tech and Research Team" onKeyDown={onKey} className="mt-10 flex justify-center gap-2 sm:gap-8">
+        <motion.div role="tablist" aria-label="Tech and Research Team" onKeyDown={onKey} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, ease: easeOut, delay: 0.15 }} className="mt-10 flex justify-center gap-2 sm:gap-8">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -76,8 +78,8 @@ export function TechResearchTeam() {
               {t.label}
             </button>
           ))}
-        </div>
-        <div className="h-px bg-line" aria-hidden />
+        </motion.div>
+        <motion.div className="h-px origin-center bg-line" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease: easeOut, delay: 0.3 }} aria-hidden />
 
         <AnimatePresence mode="wait">
           <motion.div
@@ -90,22 +92,26 @@ export function TechResearchTeam() {
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
             className="mt-10 grid overflow-hidden rounded-lg lg:grid-cols-[1.15fr_1fr]"
           >
-            <div className="group overflow-hidden">
+            <motion.div className="group overflow-hidden" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: easeOut }}>
               <SafeImage src={tab.image} alt={tab.alt} className="h-64 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:h-80 lg:h-full lg:min-h-[22rem]" />
-            </div>
+            </motion.div>
             <div className="flex flex-col justify-center bg-frost p-8 lg:p-12">
               {tab.draft && (
                 <span className="mb-4 flex">
                   <DemoBadge />
                 </span>
               )}
-              <h3 className="text-2xl leading-snug font-semibold text-ink lg:text-3xl">{tab.title}</h3>
-              <p className="mt-4 leading-relaxed text-muted">{tab.text}</p>
-              <div className="mt-7">
+              <motion.h3 initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: easeOut, delay: 0.15 }} className="text-2xl leading-snug font-semibold text-ink lg:text-3xl">
+                {tab.title}
+              </motion.h3>
+              <motion.p initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: easeOut, delay: 0.3 }} className="mt-4 leading-relaxed text-muted">
+                {tab.text}
+              </motion.p>
+              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: easeOut, delay: 0.45 }} className="mt-7">
                 <ButtonLink to={tab.cta.to}>
                   {tab.cta.label} <ArrowNudge />
                 </ButtonLink>
-              </div>
+              </motion.div>
             </div>
           </motion.div>
         </AnimatePresence>

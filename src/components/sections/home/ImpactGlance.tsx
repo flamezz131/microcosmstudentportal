@@ -14,8 +14,8 @@ function StatTile({ m, i }: { m: Metric; i: number }) {
   const Icon = icons[m.key as keyof typeof icons] ?? Layers3;
   return (
     <motion.li
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 32, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.7, ease: easeOut, delay: 0.1 + i * 0.1 }}
       whileHover={{ y: -6 }}
@@ -65,7 +65,7 @@ export function ImpactGlance() {
 
         {status === "success" && lead ? (
           <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-            <Reveal>
+            <Reveal from="left">
               <p className="font-display text-ocean text-[clamp(7rem,18vw,14rem)] leading-[0.85] font-bold tracking-[-0.04em] tabular-nums">
                 <CountUp value={lead.value} suffix={lead.suffix} duration={2.2} />
               </p>

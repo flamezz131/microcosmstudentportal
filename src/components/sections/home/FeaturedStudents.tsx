@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/Reveal";
+import { SplitText } from "@/components/animations/SplitText";
 import { Avatar } from "@/components/common/Avatar";
 import { CardGridSkeleton, ErrorState } from "@/components/common/States";
 import { DemoBadge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ export function FeaturedStudents() {
           <div>
             <span className="sr-only">Featured students</span>
             <h2 id="students-title" className="max-w-xl text-[clamp(2rem,4vw,3.1rem)] leading-[1.06] font-bold tracking-[-0.01em]">
-              The people who make it happen.
+              <SplitText text="The people who make it happen." />
             </h2>
             <p className="mt-3 text-sm text-muted">Demonstration profiles: real, consented profiles will replace these.</p>
           </div>
@@ -37,7 +38,7 @@ export function FeaturedStudents() {
         {status === "success" && (
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" gap={0.08}>
             {students.map((s) => (
-              <StaggerItem key={s.id}>
+              <StaggerItem key={s.id} from="scale">
                 <article className="group relative flex h-full flex-col rounded-xl border border-line bg-white p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-ocean">
                   <div className="flex items-start justify-between">
                     <Avatar initials={s.initials} hue={s.hue} size="lg" />

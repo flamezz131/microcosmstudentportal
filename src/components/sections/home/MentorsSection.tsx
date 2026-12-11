@@ -5,9 +5,9 @@ import { DemoBadge } from "@/components/ui/badge";
 import { avp, mentors } from "@/data/mentors";
 import type { Mentor } from "@/data/mentors";
 
-function MentorCard({ m }: { m: Mentor }) {
+function MentorCard({ m, from }: { m: Mentor; from: "left" | "right" }) {
   return (
-    <StaggerItem>
+    <StaggerItem from={from}>
       <div className="flex h-full min-h-[14rem] flex-col rounded-xl border border-line bg-white p-6 transition-transform duration-300 hover:-translate-y-0.5">
         <div className="flex items-center gap-4">
           <div
@@ -42,7 +42,7 @@ export function MentorsSection() {
         </h2>
 
         <div className="mx-auto max-w-6xl space-y-6">
-          <Reveal className="grid gap-8 rounded-xl border border-line bg-white p-7 md:grid-cols-[auto_1fr] md:gap-10 md:p-10">
+          <Reveal from="scale" className="grid gap-8 rounded-xl border border-line bg-white p-7 md:grid-cols-[auto_1fr] md:gap-10 md:p-10">
             <Avatar initials={avp.initials} hue={160} size="xl" className="mx-auto size-32 text-4xl md:mx-0 md:size-40 md:text-5xl" />
             <div className="text-center md:text-left">
               <p className="flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-ocean md:justify-start">
@@ -63,8 +63,8 @@ export function MentorsSection() {
           </Reveal>
 
           <Stagger className="grid gap-4 sm:grid-cols-2" gap={0.1}>
-            {mentors.map((m) => (
-              <MentorCard key={m.id} m={m} />
+            {mentors.map((m, i) => (
+              <MentorCard key={m.id} m={m} from={i % 2 === 0 ? "left" : "right"} />
             ))}
           </Stagger>
         </div>
