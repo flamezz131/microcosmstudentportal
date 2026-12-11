@@ -33,9 +33,16 @@ Routes: `/student/dashboard, /profile, /projects, /projects/:projectId, /tasks, 
 - The status list is shared. Neither side may add a status without both agreeing and updating `types/index.ts` and `rules.ts`.
 - The Qwen model and training code is never touched.
 
+## Backend status
+
+Built in `backend/` (see `backend/README.md`): FastAPI, SQLAlchemy 2.0, Alembic migration `0001`, JWT login (`POST /api/v1/auth/login`), every `/api/v1/student` endpoint in `API_CONTRACT.md`, demo seed, and 30 pytest tests (rules, ownership, validation). `docker-compose.yml` starts PostgreSQL and the API.
+
+Tested here on SQLite only. **Not yet run against PostgreSQL or Docker** (no Docker in the build sandbox): run `docker compose up --build` once and check `/docs`.
+
 ## Not done yet (honest list)
 
-- FastAPI backend, SQLAlchemy models, Alembic migrations, JWT login, Docker Compose, pytest: **not started**.
-- File upload for evidence: evidence is **links only** for now. Real uploads need storage on the backend.
-- The report is printable (button opens the print window; choose "Save as PDF"). A server-made PDF is not built.
-- Everything on the screens is sample data until the backend exists.
+- The React sign-in is still the simulated one. To use the real API, `src/services/auth.ts` must call `POST /api/v1/auth/login` and store `accessToken` in `sessionStorage` under `portal.accessToken`.
+- Not run against PostgreSQL or Docker yet.
+- File upload for evidence: evidence is **links only** for now.
+- The report is printable (choose "Save as PDF"). A server-made PDF is not built.
+- Mentor review, task assignment and notification creation belong to Developer 2. Until then, seed data or direct database rows create them.

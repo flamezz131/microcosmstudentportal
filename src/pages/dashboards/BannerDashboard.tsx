@@ -275,17 +275,6 @@ export function BannerDashboard({
         </section>
 
         {children}
-
-        {/* AI assistant note */}
-        <Reveal className="mt-14 rounded-card border border-dashed border-glow bg-frost/50 p-6 text-center">
-          <h2 className="text-lg font-bold">Sustainability Intelligence AI</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            The privately hosted assistant will answer questions within your
-            permissions, cite its sources and never take actions without your
-            confirmation. It will be connected after the portal workflows are in
-            place.
-          </p>
-        </Reveal>
       </div>
     </motion.div>
   );

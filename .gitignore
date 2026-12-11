@@ -18,3 +18,11 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Backend
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+backend/.env
+backend/.venv/
