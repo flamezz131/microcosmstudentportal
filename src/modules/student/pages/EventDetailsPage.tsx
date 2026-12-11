@@ -2,12 +2,14 @@ import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { PortalPage } from "@/components/portal/PortalPage";
 import { Button } from "@/components/ui/button";
-import { Field, Textarea } from "@/components/ui/input";
 import { useToast } from "@/context/ToastContext";
 import { cn, formatDate } from "@/lib/utils";
 import { BackLink } from "../components/BackLink";
 import { registrationLabel } from "../components/labels";
-import { errorMessage, parseLinks } from "../components/forms";
+import { EvidenceInput } from "../components/EvidenceInput";
+import { EvidenceLinks } from "../components/EvidenceLinks";
+import { errorMessage } from "../components/forms";
+import { useEvidence } from "../components/useEvidence";
 import { Panel } from "../components/Panel";
 import { Query } from "../components/States";
 import { useStudentData } from "../hooks/useStudentData";
@@ -25,25 +27,25 @@ const steps: RegistrationStatus[] = [
 function Actions({ event }: { event: StudentEvent }) {
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
-  const [links, setLinks] = useState("");
+  const evidence = useEvidence();
   const today = todayISO();
   const started = event.startDate <= today;
   const closed =
     !!event.registrationDeadline && event.registrationDeadline < today;
 
-  const respond = async (status: RegistrationStatus, evidence?: string[]) => {
+  const respond = async (status: RegistrationStatus, proof?: string[]) => {
     setError(null);
     try {
-      await studentApi.respondToEvent(event.id, status, evidence);
+      await studentApi.respondToEvent(event.id, status, proof);
       toast({ title: registrationLabel[status] });
-      setLinks("");
+      evidence.reset();
     } catch (e) {
       setError(errorMessage(e));
     }
   };
   const sendEvidence = (e: FormEvent) => {
     e.preventDefault();
-    void respond("evidence_submitted", parseLinks(links));
+    void respond("evidence_submitted", evidence.all());
   };
 
   const s = event.myStatus;
@@ -106,39 +108,21 @@ function Actions({ event }: { event: StudentEvent }) {
           aria-label="Participation evidence"
           className="mt-4 space-y-3"
         >
-          <Field
+          <EvidenceInput
             id="evidence"
             label="Proof of taking part"
-            hint="Certificate, photo or report links. One per line."
-          >
-            <Textarea
-              id="evidence"
-              className="min-h-20"
-              value={links}
-              onChange={(e) => setLinks(e.target.value)}
-              placeholder="https://…"
-            />
-          </Field>
+            hint="Certificate, photo or report links (one per line), or attach a file."
+            evidence={evidence}
+          />
           <Button type="submit">
             {s === "evidence_submitted" ? "Add more evidence" : "Send evidence"}
           </Button>
         </form>
       )}
       {event.evidenceLinks.length > 0 && (
-        <ul className="mt-4 space-y-0.5 text-sm">
-          {event.evidenceLinks.map((l) => (
-            <li key={l}>
-              <a
-                href={l}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="break-all text-ocean hover:underline"
-              >
-                {l}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4 text-sm">
+          <EvidenceLinks links={event.evidenceLinks} />
+        </div>
       )}
       {error && (
         <p role="alert" className="mt-3 text-sm font-medium text-amber">

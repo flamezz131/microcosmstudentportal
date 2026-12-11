@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -6,6 +6,7 @@ from app.core.deps import current_student
 from app.models import User
 from app.modules.student import schemas as s
 from app.modules.student import service
+from app.services import files
 
 router = APIRouter(prefix="/student", tags=["student"])
 
@@ -127,3 +128,9 @@ def reports(db: Session = Db, me: User = Me):
 @router.get("/achievements", response_model=list[s.StudentAchievement])
 def achievements(db: Session = Db, me: User = Me):
     return service.list_achievements(db, me)
+
+
+@router.post("/files", response_model=s.UploadedFile, status_code=status.HTTP_201_CREATED)
+def upload(file: UploadFile, db: Session = Db, me: User = Me):
+    row = files.save_upload(db, me, file)
+    return s.UploadedFile(id=row.id, name=row.filename, size=row.size, link=files.file_link(row))

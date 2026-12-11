@@ -56,13 +56,18 @@ A submission is accepted only when the task is `in_progress`, `needs_changes` or
 | POST `/student/notifications/read-all` | Mark all as read | | 204 |
 | GET `/student/reports` | Data for the printable individual report | | `StudentReport` |
 | GET `/student/achievements` | Own achievements | | `StudentAchievement[]` |
+| POST `/student/files` | Upload one proof file (multipart field `file`) | file | 201 `{id, name, size, link}` |
+| GET `/files/{id}` | Download a proof file (any signed-in role, see rules) | | file as attachment |
+
+Attach an uploaded file by putting its `link` (`portal-file:<id>/<name>`) in any `evidenceLinks` list, next to normal web links.
 
 `GET /student/tasks/{id}/submissions` is in the lead's list; the screens read submissions from `TaskDetail`, so it is optional for the first backend release.
 
 ### Validation (same as the practice service)
 
 - Weekly update: `workCompleted` and `nextWeekPlan` at least 5 characters; `weekStart` is normalised to that week's Monday and may not be in the future; one update per week (409); `hours` 0 to 80; links must start with `http://` or `https://`.
-- Submission: `note` at least 5 characters; links start with `http(s)://`.
+- Submission: `note` at least 5 characters; each evidence item is an `http(s)://` link **or** a `portal-file:` link to a file the same student uploaded (someone else's or made-up file links answer 422).
+- Upload: types `.pdf .png .jpg .jpeg .webp .docx .xlsx .pptx .txt .csv`, at most 5 MB (`MAX_UPLOAD_MB`), not empty. The first bytes of the file must match its type (413 too big, 422 wrong type).
 - Event response `status`:
   - `interested` or `registered`: event not started; `registered` also needs the registration deadline not passed.
   - `attended`: student is `registered` and the event has started.
@@ -75,4 +80,5 @@ A submission is accepted only when the task is `in_progress`, `needs_changes` or
 2. A student can never write `approved`, `needs_changes`, reviews, mentor comments, achievements or another person's data.
 3. Validate every body with Pydantic. Never trust `status` or `progress` from the client without the move table above.
 4. Notifications are created by the server when a mentor assigns, reviews or approves a task, when a due date or event deadline is near, or when an achievement is awarded.
-5. Log task status changes, submissions and event responses in `audit_logs`.
+5. Uploaded files are stored under a random name outside the web root (`UPLOAD_DIR`); the student's file name is cleaned and never used as a path. Only the owner, a mentor assigned to that student, or an admin can download (anyone else gets 404). Downloads are sent as attachments with `X-Content-Type-Options: nosniff`.
+6. Log task status changes, submissions and event responses in `audit_logs`.

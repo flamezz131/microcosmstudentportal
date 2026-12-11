@@ -1,4 +1,5 @@
 import { demoAccounts } from "@/data/demoAccounts";
+import { env } from "@/lib/env";
 import type { DemoSession, Role } from "@/types";
 
 /**
@@ -10,6 +11,11 @@ import type { DemoSession, Role } from "@/types";
  * database (row-level security), never by this file.
  */
 const STORAGE_KEY = "si-portal.demo-session";
+/** Same key the student service reads (modules/student/services/httpApi.ts). */
+export const TOKEN_KEY = "portal.accessToken";
+
+/** true when the portal is connected to the real FastAPI backend (VITE_USE_MOCKS=false). */
+export const usesBackend = !env.useMocks;
 
 export class AuthError extends Error {
   constructor(message: string) {
@@ -39,10 +45,56 @@ export async function simulatedSignIn({ role, email, password }: SignInInput): P
   return session;
 }
 
-export function persistSession(session: DemoSession, remember: boolean): void {
+interface LoginReply {
+  accessToken: string;
+  user: { id: string; email: string; name: string; role: string };
+}
+
+/**
+ * Real sign-in: POST /auth/login on the FastAPI backend.
+ * The backend checks the password and decides the role; the role picked on the
+ * login screen must match the account, otherwise nothing is stored.
+ * Returns the session and the token (stored by persistSession).
+ */
+export async function backendSignIn({ role, email, password }: SignInInput): Promise<{ session: DemoSession; token: string }> {
+  let res: Response;
+  try {
+    res = await fetch(`${env.apiBaseUrl.replace(/\/$/, "")}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: email.trim(), password }),
+    });
+  } catch {
+    throw new AuthError("Cannot reach the server. Check your connection and try again.");
+  }
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = (data as { detail?: unknown } | null)?.detail;
+    throw new AuthError(typeof detail === "string" ? detail : "Sign-in failed. Please try again.");
+  }
+  const reply = data as Partial<LoginReply> | null;
+  const user = reply?.user;
+  if (!reply?.accessToken || !user || !isRole(user.role)) throw new AuthError("The server sent an unexpected answer.");
+  if (user.role !== role) throw new AuthError(`This account is not a ${role} account. Go back and choose the right role.`);
+  return {
+    token: reply.accessToken,
+    session: { role: user.role, email: user.email, name: user.name, simulated: false, signedInAt: new Date().toISOString() },
+  };
+}
+
+/** Sign in the way this build is set up: through the backend, or the practice sign-in. */
+export async function signInForBuild(input: SignInInput): Promise<{ session: DemoSession; token: string | null }> {
+  if (usesBackend) return backendSignIn(input);
+  return { session: await simulatedSignIn(input), token: null };
+}
+
+export function persistSession(session: DemoSession, remember: boolean, token: string | null = null): void {
   const store = remember ? localStorage : sessionStorage;
   (remember ? sessionStorage : localStorage).removeItem(STORAGE_KEY);
+  (remember ? sessionStorage : localStorage).removeItem(TOKEN_KEY);
   store.setItem(STORAGE_KEY, JSON.stringify(session));
+  if (token) store.setItem(TOKEN_KEY, token);
+  else store.removeItem(TOKEN_KEY);
 }
 
 function isRole(v: unknown): v is Role {
@@ -56,7 +108,13 @@ export function loadSession(): DemoSession | null {
   try {
     const parsed = JSON.parse(raw) as Partial<DemoSession>;
     if (isRole(parsed.role) && typeof parsed.email === "string" && typeof parsed.name === "string") {
-      return { role: parsed.role, email: parsed.email, name: parsed.name, simulated: true, signedInAt: String(parsed.signedInAt ?? "") };
+      // A backend build needs a real token. A leftover practice session (or one whose token is gone) is signed out.
+      const hasToken = !!(sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY));
+      if (usesBackend && (parsed.simulated !== false || !hasToken)) {
+        clearSession();
+        return null;
+      }
+      return { role: parsed.role, email: parsed.email, name: parsed.name, simulated: parsed.simulated !== false, signedInAt: String(parsed.signedInAt ?? "") };
     }
   } catch {
     // fall through: corrupted storage is treated as signed out
@@ -68,6 +126,8 @@ export function loadSession(): DemoSession | null {
 export function clearSession(): void {
   sessionStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(STORAGE_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export const dashboardPath: Record<Role, string> = {

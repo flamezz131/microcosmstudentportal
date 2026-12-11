@@ -221,3 +221,44 @@ describe("student service: profile, notifications, dashboard", () => {
     expect(ms.find((m) => m.id === "m-hum-1")?.progress).toBe(0);
   });
 });
+
+describe("student service: proof files", () => {
+  const png = (name = "proof.png", size = 64) =>
+    new File([new Uint8Array(size)], name, { type: "image/png" });
+
+  it("uploads a file, then lets it be attached to a submission and opened again", async () => {
+    const up = await api.uploadFile(png());
+    expect(up.link).toBe(`portal-file:${up.id}/proof.png`);
+    const sent = await api.submitTask("t-01", {
+      note: "Labelled all 50 images",
+      evidenceLinks: [up.link, "https://example.com/labels"],
+    });
+    expect(sent.submissions[0]?.evidenceLinks).toContain(up.link);
+    const blob = await api.downloadFile(up.link);
+    expect(blob.size).toBe(64);
+  });
+
+  it("refuses wrong types, empty files and big files", async () => {
+    await expect(api.uploadFile(png("run.exe"))).rejects.toMatchObject({
+      status: 422,
+    });
+    await expect(api.uploadFile(png("empty.png", 0))).rejects.toMatchObject({
+      status: 422,
+    });
+    await expect(
+      api.uploadFile(png("big.png", 5 * 1024 * 1024 + 1)),
+    ).rejects.toMatchObject({ status: 422 });
+  });
+
+  it("refuses a file link that was never uploaded", async () => {
+    await expect(
+      api.submitTask("t-01", {
+        note: "Labelled all 50 images",
+        evidenceLinks: ["portal-file:made-up/x.png"],
+      }),
+    ).rejects.toMatchObject({ status: 422 });
+    await expect(
+      api.downloadFile("portal-file:made-up/x.png"),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});

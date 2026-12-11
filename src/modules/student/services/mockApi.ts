@@ -15,6 +15,7 @@ import type {
   TaskDetail,
   TaskStatus,
   TaskSummary,
+  UploadedFile,
   WeeklyChartPoint,
   WeeklyProgress,
   WeeklyProgressInput,
@@ -32,7 +33,11 @@ import {
   allowedStudentStatuses,
   canRespondToEvent,
   canSubmit,
+  checkUpload,
   effectiveStatus,
+  FILE_LINK_PREFIX,
+  isEvidenceLink,
+  isFileLink,
   isOpenStatus,
 } from "./rules";
 
@@ -47,6 +52,9 @@ export function createMockStudentApi(
   const { studentName = "Demo Student", delayMs = 120 } = options;
   let db: Database = createSeed(studentName);
   let version = 0;
+  /** Files uploaded in practice mode live only in memory, keyed by their link. */
+  const files = new Map<string, Blob>();
+  let fileCounter = 0;
   const listeners = new Set<() => void>();
 
   const bump = () => {
@@ -468,10 +476,10 @@ export function createMockStudentApi(
         throw new ApiError(422, "Write a short note about what you did");
       const links = input.evidenceLinks.map((l) => l.trim()).filter(Boolean);
       for (const l of links)
-        if (!/^https?:\/\//i.test(l))
+        if (!isEvidenceLink(l) || (isFileLink(l) && !files.has(l)))
           throw new ApiError(
             422,
-            "Evidence links must start with http:// or https://",
+            "Evidence must be a link starting with http:// or https://, or a file you uploaded",
           );
       t.submissions.push({
         id: `s-${Date.now()}`,
@@ -530,10 +538,10 @@ export function createMockStudentApi(
         throw new ApiError(422, "Hours must be between 0 and 80");
       const links = input.evidenceLinks.map((l) => l.trim()).filter(Boolean);
       for (const l of links)
-        if (!/^https?:\/\//i.test(l))
+        if (!isEvidenceLink(l) || (isFileLink(l) && !files.has(l)))
           throw new ApiError(
             422,
-            "Evidence links must start with http:// or https://",
+            "Evidence must be a link starting with http:// or https://, or a file you uploaded",
           );
       const entry: WeeklyProgress = {
         ...input,
@@ -573,16 +581,34 @@ export function createMockStudentApi(
       return eventOf(e);
     },
 
+    async uploadFile(file: File): Promise<UploadedFile> {
+      await wait();
+      const problem = checkUpload(file.name, file.size);
+      if (problem) throw new ApiError(422, problem);
+      const id = `mock-${++fileCounter}`;
+      const name = file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 120);
+      const link = `${FILE_LINK_PREFIX}${id}/${name}`;
+      files.set(link, file);
+      return { id, name, size: file.size, link };
+    },
+
+    async downloadFile(link: string): Promise<Blob> {
+      await wait();
+      const blob = files.get(link);
+      if (!blob) throw new ApiError(404, "File not found");
+      return blob;
+    },
+
     async respondToEvent(id, status: RegistrationStatus, evidenceLinks = []) {
       await wait();
       const e = db.events.find((x) => x.id === id);
       if (!e) throw new ApiError(404, "Event not found");
       const links = evidenceLinks.map((l) => l.trim()).filter(Boolean);
       for (const l of links)
-        if (!/^https?:\/\//i.test(l))
+        if (!isEvidenceLink(l) || (isFileLink(l) && !files.has(l)))
           throw new ApiError(
             422,
-            "Evidence links must start with http:// or https://",
+            "Evidence must be a link starting with http:// or https://, or a file you uploaded",
           );
       const all =
         status === "evidence_submitted"
@@ -702,6 +728,7 @@ export function createMockStudentApi(
     /** For tests: put the sample data back and (optionally) rename the student. */
     reset(name = studentName) {
       db = createSeed(name);
+      files.clear();
       bump();
     },
     /** For tests: act as a mentor reviewing a task (the student API cannot do this). */

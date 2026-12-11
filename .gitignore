@@ -26,3 +26,4 @@ __pycache__/
 *.db
 backend/.env
 backend/.venv/
+backend/uploads/

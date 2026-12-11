@@ -102,7 +102,8 @@ export interface Achievement extends Provenance {
   featured?: boolean;
 }
 
-export type EventType = "Hackathon" | "Conference" | "Workshop" | "Competition" | "Orientation";
+export type EventType =
+  "Hackathon" | "Conference" | "Workshop" | "Competition" | "Orientation";
 
 export interface PortalEvent extends Provenance {
   id: string;
@@ -129,8 +130,8 @@ export interface DemoSession {
   role: Role;
   email: string;
   name: string;
-  /** Always true in this prototype; real sessions come from the backend. */
-  simulated: true;
+  /** true = practice sign-in (nothing checked by a server). false = signed in through the backend. */
+  simulated: boolean;
   signedInAt: string;
 }
 

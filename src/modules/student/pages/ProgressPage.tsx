@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { useToast } from "@/context/ToastContext";
 import { cn, formatDate } from "@/lib/utils";
-import { errorMessage, parseLinks } from "../components/forms";
+import { EvidenceInput } from "../components/EvidenceInput";
+import { errorMessage } from "../components/forms";
+import { useEvidence } from "../components/useEvidence";
 import { Panel } from "../components/Panel";
 import { ProgressBar } from "../components/ProgressBar";
 import { EmptyBlock, Query } from "../components/States";
@@ -19,7 +21,6 @@ const empty = {
   skillsLearned: "",
   projectContributions: "",
   nextWeekPlan: "",
-  evidence: "",
   hours: "4",
 };
 
@@ -27,6 +28,7 @@ function WeeklyForm() {
   const { toast } = useToast();
   const [week, setWeek] = useState(weekStart(todayISO()));
   const [f, setF] = useState(empty);
+  const evidence = useEvidence();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) =>
@@ -45,7 +47,7 @@ function WeeklyForm() {
         skillsLearned: f.skillsLearned,
         projectContributions: f.projectContributions,
         nextWeekPlan: f.nextWeekPlan,
-        evidenceLinks: parseLinks(f.evidence),
+        evidenceLinks: evidence.all(),
         hours: Number(f.hours),
       });
       toast({
@@ -53,6 +55,7 @@ function WeeklyForm() {
         description: "Your mentor can see it now.",
       });
       setF(empty);
+      evidence.reset();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -135,19 +138,13 @@ function WeeklyForm() {
             onChange={set("nextWeekPlan")}
           />
         </Field>
-        <Field
+        <EvidenceInput
           id="evidence"
-          label="Evidence links"
-          hint="Optional. One link per line."
-        >
-          <Textarea
-            id="evidence"
-            className="min-h-16"
-            value={f.evidence}
-            onChange={set("evidence")}
-            placeholder="https://…"
-          />
-        </Field>
+          label="Evidence"
+          hint="Optional. Links (one per line), or attach a file."
+          evidence={evidence}
+          minHeight="min-h-16"
+        />
         {error && (
           <p role="alert" className="text-sm font-medium text-amber">
             {error}

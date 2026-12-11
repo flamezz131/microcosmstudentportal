@@ -18,7 +18,7 @@ import { roleCards } from "@/data/roles";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { easeOut } from "@/lib/motion";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/lib/validation";
-import { dashboardPath } from "@/services/auth";
+import { dashboardPath, usesBackend } from "@/services/auth";
 import type { Role } from "@/types";
 
 function isRole(v: string | null): v is Role {
@@ -90,7 +90,7 @@ export default function Login() {
                     onForgot={() => setForgotOpen(true)}
                     onSubmit={async (values) => {
                       const session = await signIn({ role, email: values.email, password: values.password, remember: values.remember });
-                      toast({ title: `Welcome, ${session.name}`, description: "Signed in to the demo workspace." });
+                      toast({ title: `Welcome, ${session.name}`, description: session.simulated ? "Signed in to the demo workspace." : "You are signed in." });
                       navigate(dashboardPath[session.role], { replace: true });
                     }}
                   />
@@ -104,7 +104,7 @@ export default function Login() {
             </AnimatePresence>
           </div>
         </div>
-        <p className="text-center text-xs text-muted">Prototype · simulated sign-in only · no credentials are transmitted</p>
+        <p className="text-center text-xs text-muted">{usesBackend ? "Your sign-in is checked by the portal server." : "Prototype · simulated sign-in only · no credentials are transmitted"}</p>
       </main>
       <ForgotPasswordModal open={forgotOpen} onClose={() => setForgotOpen(false)} />
     </div>

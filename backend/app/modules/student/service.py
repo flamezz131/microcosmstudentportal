@@ -29,6 +29,7 @@ from app.models import (
 )
 from app.modules.student import rules
 from app.modules.student import schemas as s
+from app.services.files import check_file_link
 
 LINK_PREFIXES = ("http://", "https://")
 
@@ -45,12 +46,18 @@ def week_start(d: date) -> date:
     return d - timedelta(days=d.weekday())
 
 
-def clean_links(links: list[str]) -> list[str]:
+def clean_links(db: Session, user: User, links: list[str]) -> list[str]:
+    """Evidence is a web link, or a file the student uploaded themselves (never someone else's)."""
     out = [x.strip() for x in links if x and x.strip()]
     for link in out:
-        if not link.lower().startswith(LINK_PREFIXES) or len(link) > 500:
-            raise fail(422, "Evidence links must start with http:// or https://")
-    return out[:20]
+        if len(link) > 500:
+            raise fail(422, "A link is too long")
+        if link.lower().startswith(LINK_PREFIXES):
+            continue
+        if check_file_link(db, user, link):
+            continue
+        raise fail(422, "Evidence must be a link starting with http:// or https://, or a file you uploaded")
+    return list(dict.fromkeys(out))[:20]
 
 
 def average(nums: list[int]) -> int:
@@ -240,7 +247,7 @@ def submit_task(db: Session, user: User, task_id: str, body: s.SubmissionInput) 
         raise fail(422, "Write a short note about what you did")
     if len(note) > 4000:
         raise fail(422, "The note is too long")
-    links = clean_links(body.evidence_links)
+    links = clean_links(db, user, body.evidence_links)
     db.add(TaskSubmission(task_id=t.id, student_id=user.id, version=len(t.submissions) + 1, note=note, evidence_links=links))
     t.status = "submitted"
     t.progress = 100
@@ -343,7 +350,7 @@ def submit_weekly(db: Session, user: User, body: s.WeeklyProgressInput) -> s.Wee
         raise fail(422, "You cannot report a week that has not started")
     if not 0 <= body.hours <= 80:
         raise fail(422, "Hours must be between 0 and 80")
-    links = clean_links(body.evidence_links)
+    links = clean_links(db, user, body.evidence_links)
     exists = db.scalar(select(ProgressEntry.id).where(ProgressEntry.student_id == user.id, ProgressEntry.week_start == start))
     if exists:
         raise fail(409, "You already sent an update for that week")
@@ -444,7 +451,7 @@ def respond_to_event(db: Session, user: User, event_id: str, body: s.EventRespon
     if e is None:
         raise fail(404, "Event not found")
     reg = db.get(EventRegistration, (event_id, user.id))
-    links = clean_links(body.evidence_links)
+    links = clean_links(db, user, body.evidence_links)
     merged = list(dict.fromkeys([*(reg.evidence_links if reg else []), *links])) if body.status == "evidence_submitted" else list(reg.evidence_links if reg else [])
     problem = rules.check_event_response(reg.status if reg else None, body.status, e.start_date, e.registration_deadline, len(merged), today())
     if problem:

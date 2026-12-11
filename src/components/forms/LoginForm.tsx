@@ -8,7 +8,7 @@ import { demoAccounts } from "@/data/demoAccounts";
 import { roleCards } from "@/data/roles";
 import { env } from "@/lib/env";
 import { loginSchema, type LoginValues } from "@/lib/validation";
-import { AuthError } from "@/services/auth";
+import { AuthError, usesBackend } from "@/services/auth";
 import type { Role } from "@/types";
 
 /** Role-specific sign-in form (React Hook Form + Zod). Calls the SIMULATED auth in this prototype. */
@@ -112,7 +112,7 @@ export function LoginForm({
         </Button>
       </form>
 
-      {env.demoMode && (
+      {env.demoMode && !usesBackend && (
         <div className="mt-6 rounded-card border border-dashed border-glow bg-frost/60 p-4">
           <p className="text-sm font-semibold text-ink">Demo mode</p>
           <p className="mt-1 text-xs leading-relaxed text-muted">

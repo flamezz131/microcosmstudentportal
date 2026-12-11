@@ -21,6 +21,7 @@ Tables owned by this module are marked **(student)**. The others are shared and 
 | event_registrations **(student)** | student | event_id, student_id, status (interested / registered / attended / evidence_submitted), evidence_links (JSON list), updated_at. PK (event_id, student_id) |
 | notifications | shared | id, user_id, type, title, body, link, read_at, created_at |
 | achievements | shared | id, student_id, title, kind, description, project_id, awarded_at |
+| stored_files **(student)** | student | id, owner_id (user), filename, content_type, size, storage_name (random name on disk), created_at. Added by migration `0002` |
 | audit_logs | shared | id, actor_id, action, entity, entity_id, detail (jsonb), created_at |
 
 Notes:
@@ -29,4 +30,4 @@ Notes:
 - A milestone is "reached" when it has at least one task and all its tasks are `approved`. Its progress is the average task progress (approved counts as 100).
 - Migrations: Alembic only. Student migrations must not edit shared tables owned by Developer 2 without agreeing in `INTEGRATION_GUIDE.md`.
 
-Implemented in `backend/app/models/__init__.py` and migration `backend/alembic/versions/0001_initial_tables.py`. Lists are stored as JSON so SQLite (tests) and PostgreSQL behave the same. There is no separate `roles` table: `users.role` is an enum (`student, mentor, admin`). The task timeline on the dashboard is built from `audit_logs.kind`/`detail`.
+Implemented in `backend/app/models/__init__.py` and migrations `backend/alembic/versions/0001_initial_tables.py` and `0002_evidence_files.py`. Lists are stored as JSON so SQLite (tests) and PostgreSQL behave the same. There is no separate `roles` table: `users.role` is an enum (`student, mentor, admin`). The task timeline on the dashboard is built from `audit_logs.kind`/`detail`.

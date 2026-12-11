@@ -6,12 +6,15 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 import { useToast } from "@/context/ToastContext";
 import { formatDate } from "@/lib/utils";
 import { BackLink } from "../components/BackLink";
-import { errorMessage, parseLinks } from "../components/forms";
+import { EvidenceInput } from "../components/EvidenceInput";
+import { EvidenceLinks } from "../components/EvidenceLinks";
+import { errorMessage } from "../components/forms";
 import { Panel } from "../components/Panel";
 import { ProgressBar } from "../components/ProgressBar";
 import { Query } from "../components/States";
 import { statusLabel } from "../components/labels";
 import { PriorityTag, StatusBadge } from "../components/StatusBadge";
+import { useEvidence } from "../components/useEvidence";
 import { useStudentData } from "../hooks/useStudentData";
 import { dueLabel, timeAgo } from "../services/dates";
 import { studentApi } from "../services";
@@ -115,7 +118,7 @@ function Controls({ task }: { task: TaskDetail }) {
 function SubmitForm({ task }: { task: TaskDetail }) {
   const { toast } = useToast();
   const [note, setNote] = useState("");
-  const [links, setLinks] = useState("");
+  const evidence = useEvidence();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const resubmit = task.status === "needs_changes";
@@ -127,14 +130,14 @@ function SubmitForm({ task }: { task: TaskDetail }) {
     try {
       await studentApi.submitTask(task.id, {
         note,
-        evidenceLinks: parseLinks(links),
+        evidenceLinks: evidence.all(),
       });
       toast({
         title: resubmit ? "Task sent again" : "Task submitted",
         description: "Your mentor will review it.",
       });
       setNote("");
-      setLinks("");
+      evidence.reset();
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -168,19 +171,12 @@ function SubmitForm({ task }: { task: TaskDetail }) {
             placeholder="Short note for your mentor"
           />
         </Field>
-        <Field
+        <EvidenceInput
           id="links"
-          label="Proof links"
-          hint="Links to files, folders or screenshots. One per line."
-        >
-          <Textarea
-            id="links"
-            className="min-h-20"
-            value={links}
-            onChange={(e) => setLinks(e.target.value)}
-            placeholder="https://…"
-          />
-        </Field>
+          label="Proof"
+          hint="Links to files, folders or screenshots (one per line), or attach a file."
+          evidence={evidence}
+        />
         {error && (
           <p role="alert" className="text-sm font-medium text-amber">
             {error}
@@ -330,20 +326,9 @@ export default function TaskDetailsPage() {
                           </p>
                           <p className="mt-1">{s.note}</p>
                           {s.evidenceLinks.length > 0 && (
-                            <ul className="mt-2 space-y-0.5">
-                              {s.evidenceLinks.map((l) => (
-                                <li key={l}>
-                                  <a
-                                    href={l}
-                                    target="_blank"
-                                    rel="noreferrer noopener"
-                                    className="break-all text-ocean hover:underline"
-                                  >
-                                    {l}
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
+                            <div className="mt-2">
+                              <EvidenceLinks links={s.evidenceLinks} />
+                            </div>
                           )}
                         </li>
                       ))}

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { clearSession, loadSession, persistSession, simulatedSignIn, type SignInInput } from "@/services/auth";
+import { clearSession, loadSession, persistSession, signInForBuild, type SignInInput } from "@/services/auth";
 import type { DemoSession } from "@/types";
 
 interface AuthContextValue {
@@ -10,13 +10,13 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** Holds the SIMULATED demo session. See services/auth.ts for why this is not security. */
+/** Holds the signed-in session: the practice one in demo builds, or the real one from the backend (VITE_USE_MOCKS=false). See services/auth.ts. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<DemoSession | null>(() => loadSession());
 
   const signIn = useCallback(async ({ remember, ...input }: SignInInput & { remember: boolean }) => {
-    const s = await simulatedSignIn(input);
-    persistSession(s, remember);
+    const { session: s, token } = await signInForBuild(input);
+    persistSession(s, remember, token);
     setSession(s);
     return s;
   }, []);

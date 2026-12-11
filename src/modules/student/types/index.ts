@@ -144,6 +144,14 @@ export interface TaskChange {
   progress?: number;
 }
 
+/** A file the student uploaded as proof. `link` goes into `evidenceLinks`. */
+export interface UploadedFile {
+  id: string;
+  name: string;
+  size: number;
+  link: string;
+}
+
 export interface SubmissionInput {
   note: string;
   evidenceLinks: string[];
@@ -329,4 +337,8 @@ export interface StudentApi {
   markAllNotificationsRead(): Promise<void>;
   getReport(): Promise<StudentReport>;
   listAchievements(): Promise<StudentAchievement[]>;
+  /** Upload a proof file (PDF, image, Word, Excel, PowerPoint, text or CSV, up to 5 MB). */
+  uploadFile(file: File): Promise<UploadedFile>;
+  /** Fetch an uploaded file so the student can open it. Only the owner (and their mentor) can. */
+  downloadFile(link: string): Promise<Blob>;
 }

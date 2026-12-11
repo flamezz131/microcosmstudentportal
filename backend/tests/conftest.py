@@ -1,7 +1,9 @@
 import os
+import tempfile
 
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-long-enough-0123456789"
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="portal-test-uploads-")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,7 +19,12 @@ from app.seed import DEMO_PASSWORD, seed_demo
 @pytest.fixture()
 def client():
     """A fresh in-memory database with the demo data for every test."""
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    url = os.environ.get("TEST_DATABASE_URL")  # set it to run the same tests on PostgreSQL
+    if url:
+        engine = create_engine(url)
+        Base.metadata.drop_all(engine)
+    else:
+        engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     with Session() as db:

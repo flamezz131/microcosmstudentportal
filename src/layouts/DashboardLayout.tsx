@@ -230,8 +230,9 @@ export function DashboardLayout() {
           className="flex items-center gap-2 bg-amber/10 px-5 py-2 text-xs text-amber sm:px-8 print:hidden"
         >
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
-          Demonstration portal: simulated sign-in and sample data. Production
-          authentication and authorization will be enforced by the backend.
+          {session?.simulated === false
+            ? "Signed in through the portal server."
+            : "Demonstration portal: simulated sign-in and sample data. Production authentication and authorization will be enforced by the backend."}
         </div>
         <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-line bg-white/85 px-5 backdrop-blur sm:px-8 print:hidden">
           <button

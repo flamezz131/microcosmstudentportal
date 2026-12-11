@@ -28,6 +28,17 @@ uvicorn app.main:app --reload
 cd backend && pytest
 ```
 
+Run the same tests and the migration on a real PostgreSQL, without Docker:
+
+```
+pip install pixeltable-pgserver
+python scripts/test_on_postgres.py
+```
+
+Or against your own database: `TEST_DATABASE_URL=postgresql+psycopg2://... pytest` (the test tables are dropped and recreated, so use an empty test database).
+
+Proof files are saved in `UPLOAD_DIR` (default `./uploads`, ignored by git). Back this folder up with the database.
+
 ## Layout
 
 ```
@@ -36,7 +47,7 @@ app/models      every table (shared with the mentor/admin module)
 app/modules/student   router, rules, schemas and service for /api/v1/student
 app/api/v1      auth and the combined router
 app/seed.py     demo data (DEMO_MODE only)
-alembic         migrations (0001 creates all tables)
+alembic         migrations (0001 all tables, 0002 stored_files)
 tests           pytest, uses an in-memory SQLite database
 ```
 

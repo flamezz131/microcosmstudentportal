@@ -309,3 +309,10 @@ class StudentReport(CamelModel):
     achievements: list[StudentAchievement]
     feedback: list[TaskReview]
     total_hours: int
+
+
+class UploadedFile(CamelModel):
+    id: str
+    name: str
+    size: int
+    link: str

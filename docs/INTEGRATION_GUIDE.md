@@ -35,14 +35,16 @@ Routes: `/student/dashboard, /profile, /projects, /projects/:projectId, /tasks, 
 
 ## Backend status
 
-Built in `backend/` (see `backend/README.md`): FastAPI, SQLAlchemy 2.0, Alembic migration `0001`, JWT login (`POST /api/v1/auth/login`), every `/api/v1/student` endpoint in `API_CONTRACT.md`, demo seed, and 30 pytest tests (rules, ownership, validation). `docker-compose.yml` starts PostgreSQL and the API.
+Built in `backend/` (see `backend/README.md`): FastAPI, SQLAlchemy 2.0, Alembic migrations `0001` and `0002`, JWT login (`POST /api/v1/auth/login`), every `/api/v1/student` endpoint in `API_CONTRACT.md`, proof-file upload and download, demo seed, and 37 pytest tests (rules, ownership, validation, files). `docker-compose.yml` starts PostgreSQL and the API.
 
-Tested here on SQLite only. **Not yet run against PostgreSQL or Docker** (no Docker in the build sandbox): run `docker compose up --build` once and check `/docs`.
+Tested on SQLite **and on a real PostgreSQL** (embedded server, `python backend/scripts/test_on_postgres.py`): migrations up, check, down (no enum types left) and up again, plus all 37 tests. **The Docker files themselves have not been built yet** (no Docker in the build sandbox): run `docker compose up --build` once and check `/docs`.
+
+The React sign-in uses the real login when `VITE_USE_MOCKS=false` (token kept under `portal.accessToken`). With the default `VITE_USE_MOCKS=true` the practice sign-in and practice data are used. Demo accounts for the real backend (after `python -m app.seed`): `demo.student@example.edu`, `mentor1@example.edu`, `admin@example.edu`, password `demo-password-123`.
 
 ## Not done yet (honest list)
 
-- The React sign-in is still the simulated one. To use the real API, `src/services/auth.ts` must call `POST /api/v1/auth/login` and store `accessToken` in `sessionStorage` under `portal.accessToken`.
-- Not run against PostgreSQL or Docker yet.
-- File upload for evidence: evidence is **links only** for now.
+- `docker compose up --build` has not been run yet.
+- When a login token expires (8 hours), the next request answers 401 and the screen shows "Please sign in again." There is no automatic redirect to the login page yet.
+- Uploaded files are saved on the server's disk. For a real launch, move them to object storage and add a virus scan.
 - The report is printable (choose "Save as PDF"). A server-made PDF is not built.
 - Mentor review, task assignment and notification creation belong to Developer 2. Until then, seed data or direct database rows create them.

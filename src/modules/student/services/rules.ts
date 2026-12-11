@@ -79,3 +79,42 @@ export function canRespondToEvent(
   if (evidenceCount < 1) return "Add at least one evidence link.";
   return null;
 }
+
+/** Proof files: same rules as the backend (app/services/files.py). */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+export const UPLOAD_EXTENSIONS = [
+  ".pdf",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".docx",
+  ".xlsx",
+  ".pptx",
+  ".txt",
+  ".csv",
+];
+export const UPLOAD_ACCEPT = UPLOAD_EXTENSIONS.join(",");
+
+/** Returns a problem message, or null when the file may be uploaded. */
+export function checkUpload(name: string, size: number): string | null {
+  const dot = name.lastIndexOf(".");
+  const ext = dot >= 0 ? name.slice(dot).toLowerCase() : "";
+  if (!UPLOAD_EXTENSIONS.includes(ext))
+    return "This file type is not allowed. Use PDF, image, Word, Excel, PowerPoint, text or CSV.";
+  if (size === 0) return "The file is empty.";
+  if (size > MAX_UPLOAD_BYTES) return "The file is too big. The limit is 5 MB.";
+  return null;
+}
+
+export const FILE_LINK_PREFIX = "portal-file:";
+export const isFileLink = (link: string) => link.startsWith(FILE_LINK_PREFIX);
+
+/** Display name of an attached file link, e.g. "portal-file:abc/report.pdf" -> "report.pdf". */
+export function fileLinkName(link: string): string {
+  return link.slice(link.indexOf("/") + 1) || "file";
+}
+
+/** An evidence item is a web link, or a file link (the service checks the file is the student's own). */
+export const isEvidenceLink = (link: string) =>
+  /^https?:\/\//i.test(link) || isFileLink(link);
