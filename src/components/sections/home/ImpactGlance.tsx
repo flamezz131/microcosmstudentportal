@@ -24,9 +24,15 @@ function StatTile({ m, i }: { m: Metric; i: number }) {
       {/* soft light that grows from the corner on hover */}
       <span className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-ocean/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
       <div className="flex items-start justify-between">
-        <span className="grid size-11 place-items-center rounded-2xl bg-frost text-ocean ring-1 ring-line">
+        <motion.span
+          initial={{ scale: 0, rotate: -90 }}
+          whileInView={{ scale: 1, rotate: 0 }}
+          viewport={{ once: true }}
+          transition={{ type: "spring", stiffness: 160, damping: 12, delay: 0.35 + i * 0.1 }}
+          className="grid size-11 place-items-center rounded-2xl bg-frost text-ocean ring-1 ring-line"
+        >
           <Icon className="size-5" aria-hidden />
-        </span>
+        </motion.span>
         {m.isDemo && (
           <span className="rounded-full border border-line px-2 py-0.5 text-[0.6rem] font-semibold tracking-wider text-muted uppercase" title="Illustrative value: replace with a verified figure">
             Illustrative
@@ -56,7 +62,12 @@ export function ImpactGlance() {
         className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(to_right,var(--color-ink)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-ink)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(70%_80%_at_30%_40%,black,transparent)]"
         aria-hidden
       />
-      <div className="pointer-events-none absolute -top-24 -left-24 size-[28rem] rounded-full bg-ocean/10 blur-3xl" aria-hidden />
+      <motion.div
+        className="pointer-events-none absolute -top-24 -left-24 size-[28rem] rounded-full bg-ocean/10 blur-3xl"
+        animate={{ x: [0, 60, 0], y: [0, 40, 0] }}
+        transition={{ duration: 16, ease: "easeInOut", repeat: Infinity }}
+        aria-hidden
+      />
 
       <div className="container-page relative">
         <h2 id="impact-title" className="sr-only">

@@ -4,6 +4,7 @@ import { RequireRole } from "@/app/RequireRole";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { PublicLayout } from "@/layouts/PublicLayout";
+import { studentRoutes } from "@/modules/student/routes";
 import Home from "@/pages/public/Home";
 
 // Home loads eagerly (first paint); every other page is code-split.
@@ -22,8 +23,15 @@ const Contact = lazy(() => import("@/pages/public/Contact"));
 const Legal = lazy(() => import("@/pages/public/Legal"));
 const NotFound = lazy(() => import("@/pages/public/NotFound"));
 const Login = lazy(() => import("@/pages/auth/Login"));
-const StudentDashboard = lazy(() => import("@/pages/dashboards/StudentDashboard"));
-const MentorDashboard = lazy(() => import("@/pages/dashboards/MentorDashboard"));
+const LeaderboardPage = lazy(
+  () => import("@/pages/dashboards/student/LeaderboardPage"),
+);
+const AssistantPage = lazy(
+  () => import("@/pages/dashboards/student/AssistantPage"),
+);
+const MentorDashboard = lazy(
+  () => import("@/pages/dashboards/MentorDashboard"),
+);
 const AdminDashboard = lazy(() => import("@/pages/dashboards/AdminDashboard"));
 
 export const routes = [
@@ -48,13 +56,46 @@ export const routes = [
       { path: "*", element: <NotFound /> },
     ],
   },
-  { element: <AuthLayout />, children: [{ path: "/login", element: <Login /> }] },
+  {
+    element: <AuthLayout />,
+    children: [{ path: "/login", element: <Login /> }],
+  },
   {
     element: <DashboardLayout />,
     children: [
-      { path: "/student/dashboard", element: <RequireRole role="student"><StudentDashboard /></RequireRole> },
-      { path: "/mentor/dashboard", element: <RequireRole role="mentor"><MentorDashboard /></RequireRole> },
-      { path: "/admin/dashboard", element: <RequireRole role="admin"><AdminDashboard /></RequireRole> },
+      ...studentRoutes,
+      {
+        path: "/student/leaderboard",
+        element: (
+          <RequireRole role="student">
+            <LeaderboardPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/student/assistant",
+        element: (
+          <RequireRole role="student">
+            <AssistantPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/mentor/dashboard",
+        element: (
+          <RequireRole role="mentor">
+            <MentorDashboard />
+          </RequireRole>
+        ),
+      },
+      {
+        path: "/admin/dashboard",
+        element: (
+          <RequireRole role="admin">
+            <AdminDashboard />
+          </RequireRole>
+        ),
+      },
     ],
   },
 ];

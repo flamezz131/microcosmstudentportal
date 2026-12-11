@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState, type KeyboardEvent } from "react";
+import { Parallax } from "@/components/animations/Parallax";
 import { Reveal } from "@/components/animations/Reveal";
 import { SplitText } from "@/components/animations/SplitText";
 import { easeOut } from "@/lib/motion";
@@ -92,8 +93,10 @@ export function TechResearchTeam() {
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
             className="mt-10 grid overflow-hidden rounded-lg lg:grid-cols-[1.15fr_1fr]"
           >
-            <motion.div className="group overflow-hidden" initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: easeOut }}>
-              <SafeImage src={tab.image} alt={tab.alt} className="h-64 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:h-80 lg:h-full lg:min-h-[22rem]" />
+            <motion.div className="group overflow-hidden" initial={{ clipPath: "inset(0% 100% 0% 0%)" }} animate={{ clipPath: "inset(0% 0% 0% 0%)" }} transition={{ duration: 1, ease: [0.77, 0, 0.175, 1] }}>
+              <Parallax shift={6} className="h-64 sm:h-80 lg:h-full lg:min-h-[22rem]">
+                <SafeImage src={tab.image} alt={tab.alt} className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+              </Parallax>
             </motion.div>
             <div className="flex flex-col justify-center bg-frost p-8 lg:p-12">
               {tab.draft && (
