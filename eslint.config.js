@@ -22,7 +22,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/components/ui/**", "src/context/**", "src/test/**", "src/app/router.tsx"],
+    files: ["src/components/ui/**", "src/context/**", "src/test/**", "src/app/router.tsx", "src/portals/**"],
     rules: { "react-refresh/only-export-components": "off" },
   },
 );

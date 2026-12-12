@@ -29,6 +29,11 @@ from app.models import (
 )
 from app.modules.student import rules
 from app.modules.student import schemas as s
+from app.modules.tracker import workflow
+from app.modules.tracker.events import is_for
+from app.modules.tracker.people import check_links
+from app.modules.tracker.reminders import send_reminders
+from app.services.activity import log
 from app.services.files import check_file_link
 
 LINK_PREFIXES = ("http://", "https://")
@@ -64,8 +69,8 @@ def average(nums: list[int]) -> int:
     return round(sum(nums) / len(nums)) if nums else 0
 
 
-def audit(db: Session, user: User, action: str, entity: str, entity_id: str, kind: str, detail: str) -> None:
-    db.add(AuditLog(actor_id=user.id, action=action, entity=entity, entity_id=entity_id, kind=kind, detail=detail[:300]))
+def audit(db: Session, user: User, action: str, entity: str, entity_id: str, kind: str, detail: str, project_id: str | None = None) -> None:
+    log(db, user, action, entity, entity_id, detail, project_id, kind)
 
 
 # --------------------------------------------------------------------------- profile
@@ -84,7 +89,7 @@ def profile_data(user: User, p: StudentProfile) -> s.StudentProfileData:
     return s.StudentProfileData(
         id=user.id, name=user.full_name, email=user.email, roll_number=p.roll_number, department=p.department,
         year=p.year, headline=p.headline, bio=p.bio, skills=list(p.skills or []), interests=list(p.interests or []),
-        github=p.github, linkedin=p.linkedin, phone=p.phone,
+        github=p.github, linkedin=p.linkedin, phone=p.phone, photo_id=p.photo_file_id,
     )  # fmt: skip
 
 
@@ -119,6 +124,7 @@ def update_profile(db: Session, user: User, upd: s.ProfileUpdate) -> s.StudentPr
             value = value.strip()
             if value and not value.lower().startswith(LINK_PREFIXES):
                 raise fail(422, f"{label} link must start with http:// or https://")
+            check_links(value if key == "github" else None, value if key == "linkedin" else None)
             setattr(p, key, value[:300])
     if upd.phone is not None:
         import re
@@ -172,7 +178,7 @@ def task_detail(db: Session, t: Task) -> s.TaskDetail:
         assigned_by=t.assigner.full_name,
         created_at=t.created_at,
         comments=[
-            s.TaskComment(id=c.id, author=c.author.full_name, author_role="mentor" if c.author.role != "student" else "student", text=c.text, created_at=c.created_at)
+            s.TaskComment(id=c.id, author=c.author.full_name, author_role=c.author.role, text=c.text, created_at=c.created_at)
             for c in t.comments
         ],
         submissions=[s.TaskSubmission(id=x.id, task_id=x.task_id, version=x.version, note=x.note, evidence_links=list(x.evidence_links or []), submitted_at=x.submitted_at) for x in t.submissions],
@@ -182,7 +188,7 @@ def task_detail(db: Session, t: Task) -> s.TaskDetail:
 
 
 def review_out(r) -> s.TaskReview:
-    return s.TaskReview(id=r.id, task_id=r.task_id, mentor=r.mentor.full_name, decision=r.decision, text=r.text, created_at=r.created_at)
+    return s.TaskReview(id=r.id, task_id=r.task_id, mentor=r.mentor.full_name, decision=r.decision, stage=r.stage, scores=r.scores or {}, text=r.text, created_at=r.created_at)
 
 
 def list_tasks(db: Session, user: User) -> list[s.TaskSummary]:
@@ -196,6 +202,7 @@ def get_task(db: Session, user: User, task_id: str) -> s.TaskDetail:
 
 def update_task(db: Session, user: User, task_id: str, change: s.TaskChange) -> s.TaskDetail:
     t = get_task_row(db, user, task_id)
+    workflow.check_project_open(db, t.project_id)
     current = rules.effective_status(t.status, t.due_date, today())
     if change.status is not None and change.status != current:
         if change.status == "approved":
@@ -203,7 +210,7 @@ def update_task(db: Session, user: User, task_id: str, change: s.TaskChange) -> 
         if change.status not in rules.allowed_student_statuses(current):
             raise fail(409, f"A task that is {current.replace('_', ' ')} cannot be moved to {change.status.replace('_', ' ')}")
         t.status = change.status
-        audit(db, user, "status", "task", t.id, "task", f"Changed “{t.title}” to {change.status.replace('_', ' ')}")
+        audit(db, user, "status", "task", t.id, "task", f"Changed “{t.title}” to {change.status.replace('_', ' ')}", t.project_id)
     if change.progress is not None:
         if t.status in ("submitted", "approved"):
             raise fail(409, "This task is already submitted")
@@ -234,6 +241,7 @@ def list_submissions(db: Session, user: User, task_id: str) -> list[s.TaskSubmis
 
 def submit_task(db: Session, user: User, task_id: str, body: s.SubmissionInput) -> s.TaskDetail:
     t = get_task_row(db, user, task_id)
+    workflow.check_project_open(db, t.project_id)
     current = rules.effective_status(t.status, t.due_date, today())
     if not rules.can_submit(current):
         messages = {
@@ -251,7 +259,8 @@ def submit_task(db: Session, user: User, task_id: str, body: s.SubmissionInput) 
     db.add(TaskSubmission(task_id=t.id, student_id=user.id, version=len(t.submissions) + 1, note=note, evidence_links=links))
     t.status = "submitted"
     t.progress = 100
-    audit(db, user, "submit", "task", t.id, "task", f"Submitted “{t.title}”")
+    workflow.task_submitted(db, user, t)
+    audit(db, user, "submit", "task", t.id, "task", f"Submitted “{t.title}”", t.project_id)
     db.commit()
     db.refresh(t)
     return task_detail(db, t)
@@ -267,7 +276,7 @@ def milestone_out(db: Session, user: User, m: Milestone) -> s.Milestone:
 
 
 def my_project_ids(db: Session, user: User) -> list[str]:
-    return list(db.scalars(select(ProjectMember.project_id).where(ProjectMember.user_id == user.id)))
+    return list(db.scalars(select(ProjectMember.project_id).where(ProjectMember.user_id == user.id, ProjectMember.team_role != "mentor")))
 
 
 def list_milestones(db: Session, user: User) -> list[s.Milestone]:
@@ -295,7 +304,7 @@ def project_summary(db: Session, user: User, p: Project, member: ProjectMember) 
 
 
 def _memberships(db: Session, user: User) -> list[tuple[Project, ProjectMember]]:
-    rows = db.execute(select(Project, ProjectMember).join(ProjectMember, ProjectMember.project_id == Project.id).where(ProjectMember.user_id == user.id).order_by(Project.title))
+    rows = db.execute(select(Project, ProjectMember).join(ProjectMember, ProjectMember.project_id == Project.id).where(ProjectMember.user_id == user.id, ProjectMember.team_role != "mentor").order_by(Project.title))
     return [(p, m) for p, m in rows]
 
 
@@ -306,7 +315,7 @@ def list_projects(db: Session, user: User) -> list[s.ProjectSummary]:
 def get_project(db: Session, user: User, project_id: str) -> s.ProjectDetail:
     member = db.get(ProjectMember, (project_id, user.id))
     p = db.get(Project, project_id)
-    if p is None or member is None:  # not mapped to this project: same answer as "does not exist"
+    if p is None or member is None or member.team_role == "mentor":  # not mapped to this project: same answer as "does not exist"
         raise fail(404, "Project not found")
     titles, now = project_titles(db), today()
     team = db.scalars(select(ProjectMember).where(ProjectMember.project_id == project_id))
@@ -326,6 +335,7 @@ def get_project(db: Session, user: User, project_id: str) -> s.ProjectDetail:
 
 def weekly_out(w: ProgressEntry) -> s.WeeklyProgress:
     return s.WeeklyProgress(
+        project_id=w.project_id, feedback=[s.WeeklyNote(id=f.id, author=f.author.full_name, author_role=f.author.role, text=f.text, created_at=f.created_at) for f in w.feedback],
         id=w.id, week_start=w.week_start, work_completed=w.work_completed, tasks_pending=w.tasks_pending,
         challenges=w.challenges, skills_learned=w.skills_learned, project_contributions=w.project_contributions,
         next_week_plan=w.next_week_plan, evidence_links=list(w.evidence_links or []), hours=w.hours, submitted_at=w.submitted_at,
@@ -351,18 +361,24 @@ def submit_weekly(db: Session, user: User, body: s.WeeklyProgressInput) -> s.Wee
     if not 0 <= body.hours <= 80:
         raise fail(422, "Hours must be between 0 and 80")
     links = clean_links(db, user, body.evidence_links)
-    exists = db.scalar(select(ProgressEntry.id).where(ProgressEntry.student_id == user.id, ProgressEntry.week_start == start))
+    if body.project_id is not None:
+        member = db.get(ProjectMember, (body.project_id, user.id))
+        if member is None or member.team_role == "mentor":
+            raise fail(404, "Project not found")
+        workflow.check_project_open(db, body.project_id)
+    # "project_id == None" becomes IS NULL, so a general update is also limited to one per week.
+    exists = db.scalar(select(ProgressEntry.id).where(ProgressEntry.student_id == user.id, ProgressEntry.week_start == start, ProgressEntry.project_id == body.project_id))
     if exists:
         raise fail(409, "You already sent an update for that week")
     row = ProgressEntry(
-        student_id=user.id, week_start=start, work_completed=body.work_completed.strip(), tasks_pending=body.tasks_pending.strip(),
+        student_id=user.id, project_id=body.project_id, week_start=start, work_completed=body.work_completed.strip(), tasks_pending=body.tasks_pending.strip(),
         challenges=body.challenges.strip(), skills_learned=body.skills_learned.strip(),
         project_contributions=body.project_contributions.strip(), next_week_plan=body.next_week_plan.strip(),
         evidence_links=links, hours=body.hours,
     )  # fmt: skip
     db.add(row)
     db.flush()  # gives the row its id for the audit log
-    audit(db, user, "create", "progress", row.id, "progress", "Sent the weekly progress update")
+    audit(db, user, "create", "progress", row.id, "progress", "Sent the weekly progress update", body.project_id)
     db.commit()
     return weekly_out(row)
 
@@ -436,19 +452,19 @@ def _regs(db: Session, user: User) -> dict[str, EventRegistration]:
 
 def list_events(db: Session, user: User) -> list[s.StudentEvent]:
     regs = _regs(db, user)
-    return [event_out(e, regs.get(e.id)) for e in db.scalars(select(Event).order_by(Event.start_date))]
+    return [event_out(e, regs.get(e.id)) for e in db.scalars(select(Event).order_by(Event.start_date)) if is_for(db, user, e)]
 
 
 def get_event(db: Session, user: User, event_id: str) -> s.StudentEvent:
     e = db.get(Event, event_id)
-    if e is None:
+    if e is None or not is_for(db, user, e):
         raise fail(404, "Event not found")
     return event_out(e, db.get(EventRegistration, (event_id, user.id)))
 
 
 def respond_to_event(db: Session, user: User, event_id: str, body: s.EventResponse) -> s.StudentEvent:
     e = db.get(Event, event_id)
-    if e is None:
+    if e is None or not is_for(db, user, e):
         raise fail(404, "Event not found")
     reg = db.get(EventRegistration, (event_id, user.id))
     links = clean_links(db, user, body.evidence_links)
@@ -475,6 +491,7 @@ def notification_out(n: Notification) -> s.PortalNotification:
 
 
 def list_notifications(db: Session, user: User) -> list[s.PortalNotification]:
+    send_reminders(db, user)
     rows = db.scalars(select(Notification).where(Notification.user_id == user.id).order_by(Notification.created_at.desc()))
     return [notification_out(n) for n in rows]
 
@@ -510,6 +527,7 @@ def my_reviews(db: Session, user: User) -> list[s.TaskReview]:
 
 
 def dashboard(db: Session, user: User) -> s.DashboardData:
+    send_reminders(db, user)
     now = today()
     titles = project_titles(db)
     tasks = my_tasks(db, user)

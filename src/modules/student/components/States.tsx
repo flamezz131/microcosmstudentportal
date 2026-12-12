@@ -25,9 +25,9 @@ export function ErrorBlock({
   return (
     <div
       role="alert"
-      className="rounded-card border border-red-500/30 bg-red-500/5 px-6 py-10 text-center"
+      className="rounded-card border border-danger/30 bg-danger/5 px-6 py-10 text-center"
     >
-      <TriangleAlert className="mx-auto size-6 text-red-600" aria-hidden />
+      <TriangleAlert className="mx-auto size-6 text-danger" aria-hidden />
       <p className="mt-3 font-semibold">We could not load this</p>
       <p className="mt-1 text-sm text-muted">{error.message}</p>
       {onRetry && (

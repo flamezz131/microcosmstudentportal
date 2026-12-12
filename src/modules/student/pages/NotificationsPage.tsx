@@ -19,7 +19,7 @@ import { studentApi } from "../services";
 import { timeAgo } from "../services/dates";
 import type { NotificationType, PortalNotification } from "../types";
 
-const icons: Record<NotificationType, typeof Bell> = {
+const icons: Partial<Record<NotificationType, typeof Bell>> = {
   task_assigned: ListChecks,
   task_due_soon: ListChecks,
   task_overdue: ListChecks,
@@ -28,6 +28,7 @@ const icons: Record<NotificationType, typeof Bell> = {
   changes_requested: MessageSquareText,
   milestone_due: Flag,
   event_deadline: CalendarDays,
+  event_new: CalendarDays,
   achievement_earned: Award,
   project_update: FolderKanban,
 };
@@ -43,7 +44,8 @@ export default function NotificationsPage() {
   const open = async (n: PortalNotification) => {
     if (!n.read)
       await studentApi.markNotificationRead(n.id).catch(() => undefined);
-    if (n.link) navigate(n.link);
+    // Practice data already names the portal; the server sends the part after it.
+    if (n.link) navigate(n.link.startsWith("/student/") ? n.link : `/student${n.link}`);
   };
 
   return (
@@ -101,7 +103,7 @@ export default function NotificationsPage() {
               ) : (
                 <ul className="space-y-3">
                   {shown.map((n) => {
-                    const Icon = icons[n.type];
+                    const Icon = icons[n.type] ?? Bell;
                     return (
                       <li key={n.id}>
                         <button

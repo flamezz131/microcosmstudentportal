@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { PortalPage } from "@/components/portal/PortalPage";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Textarea } from "@/components/ui/input";
+import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { useToast } from "@/context/ToastContext";
 import { cn, formatDate } from "@/lib/utils";
 import { EvidenceInput } from "../components/EvidenceInput";
@@ -26,6 +26,10 @@ const empty = {
 
 function WeeklyForm() {
   const { toast } = useToast();
+  const projects = useStudentData((api) => api.listProjects());
+  const [picked, setPicked] = useState<string | null>(null);
+  const running = (projects.data ?? []).filter((p) => p.status !== "Completed");
+  const projectId = picked ?? running[0]?.id ?? null;
   const [week, setWeek] = useState(weekStart(todayISO()));
   const [f, setF] = useState(empty);
   const evidence = useEvidence();
@@ -40,6 +44,7 @@ function WeeklyForm() {
     setError(null);
     try {
       await studentApi.submitWeeklyProgress({
+        projectId,
         weekStart: week,
         workCompleted: f.workCompleted,
         tasksPending: f.tasksPending,
@@ -70,6 +75,21 @@ function WeeklyForm() {
         aria-label="Weekly progress"
         className="space-y-4"
       >
+        {running.length > 0 && (
+          <Field id="project" label="Project">
+            <Select
+              id="project"
+              value={projectId ?? ""}
+              onChange={(e) => setPicked(e.target.value)}
+            >
+              {running.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="week" label="Week starting (Monday)">
             <Input
@@ -198,6 +218,11 @@ function Weekly() {
                       <span className="font-semibold">Next:</span>{" "}
                       {w.nextWeekPlan}
                     </p>
+                    {w.feedback?.map((f) => (
+                      <p key={f.id} className="mt-2 rounded-control bg-frost/70 p-2.5 text-sm">
+                        <span className="font-semibold">{f.author}:</span> {f.text}
+                      </p>
+                    ))}
                   </li>
                 ))}
               </ul>

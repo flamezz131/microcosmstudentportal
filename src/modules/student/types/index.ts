@@ -4,6 +4,8 @@
  * field names in camelCase (Pydantic alias generator), so no mapping is needed.
  */
 
+import type { Role } from "@/types";
+
 /** The seven task statuses shared by the whole portal. Do not add or rename any. */
 export type TaskStatus =
   | "assigned"
@@ -40,6 +42,8 @@ export interface StudentProfileData {
   github: string;
   linkedin: string;
   phone: string;
+  /** Uploaded profile photo (server mode only). */
+  photoId?: string | null;
 }
 
 /** The only fields a student may change on their own profile. */
@@ -104,7 +108,7 @@ export interface TaskSummary {
 export interface TaskComment {
   id: string;
   author: string;
-  authorRole: "student" | "mentor";
+  authorRole: Role;
   text: string;
   createdAt: string;
 }
@@ -123,6 +127,9 @@ export interface TaskReview {
   taskId: string;
   mentor: string;
   decision: "approved" | "needs_changes" | "comment";
+  /** "leader" = checked by the leader, "mentor" (or missing) = the final evaluation. */
+  stage?: "leader" | "mentor";
+  scores?: Record<string, number>;
   text: string;
   createdAt: string;
 }
@@ -158,6 +165,7 @@ export interface SubmissionInput {
 }
 
 export interface WeeklyProgressInput {
+  projectId?: string | null;
   weekStart: string;
   workCompleted: string;
   tasksPending: string;
@@ -171,6 +179,7 @@ export interface WeeklyProgressInput {
 
 export interface WeeklyProgress extends WeeklyProgressInput {
   id: string;
+  feedback?: { id: string; author: string; text: string; createdAt: string }[];
   submittedAt: string;
 }
 
@@ -237,7 +246,14 @@ export type NotificationType =
   | "milestone_due"
   | "event_deadline"
   | "achievement_earned"
-  | "project_update";
+  | "project_update"
+  | "weekly_report_due"
+  | "deliverable_due"
+  | "review_waiting"
+  | "blocker"
+  | "meeting"
+  | "account_pending"
+  | "event_new";
 
 export interface PortalNotification {
   id: string;

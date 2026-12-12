@@ -1,4 +1,5 @@
-import { demoAccounts } from "@/data/demoAccounts";
+import { portal } from "@portal/config";
+import { demoAccount } from "@/data/demoAccounts";
 import { env } from "@/lib/env";
 import type { DemoSession, Role } from "@/types";
 
@@ -25,23 +26,22 @@ export class AuthError extends Error {
 }
 
 export interface SignInInput {
-  role: Role;
   email: string;
   password: string;
 }
 
 export const DEMO_MIN_PASSWORD_LENGTH = 8;
 
-export async function simulatedSignIn({ role, email, password }: SignInInput): Promise<DemoSession> {
+export async function simulatedSignIn({ email, password }: SignInInput): Promise<DemoSession> {
   await new Promise((r) => setTimeout(r, 600));
-  const account = demoAccounts[role];
-  if (email.trim().toLowerCase() !== account.email) {
-    throw new AuthError(`In demo mode, sign in as ${role} with ${account.email}.`);
+  if (portal.id !== "student") throw new AuthError("This portal needs the server. Start it with: npm run portal");
+  if (email.trim().toLowerCase() !== demoAccount.email) {
+    throw new AuthError(`In demo mode, sign in with ${demoAccount.email}.`);
   }
   if (password.length < DEMO_MIN_PASSWORD_LENGTH) {
     throw new AuthError(`Password must be at least ${DEMO_MIN_PASSWORD_LENGTH} characters.`);
   }
-  const session: DemoSession = { role, email: account.email, name: account.name, simulated: true, signedInAt: new Date().toISOString() };
+  const session: DemoSession = { id: "demo", role: "student", email: demoAccount.email, name: demoAccount.name, simulated: true, signedInAt: new Date().toISOString() };
   return session;
 }
 
@@ -52,17 +52,17 @@ interface LoginReply {
 
 /**
  * Real sign-in: POST /auth/login on the FastAPI backend.
- * The backend checks the password and decides the role; the role picked on the
- * login screen must match the account, otherwise nothing is stored.
+ * The backend checks the password, and that this person may use this portal. A wrong portal and a
+ * wrong password get the same answer, so a login page never reveals that another portal exists.
  * Returns the session and the token (stored by persistSession).
  */
-export async function backendSignIn({ role, email, password }: SignInInput): Promise<{ session: DemoSession; token: string }> {
+export async function backendSignIn({ email, password }: SignInInput): Promise<{ session: DemoSession; token: string }> {
   let res: Response;
   try {
     res = await fetch(`${env.apiBaseUrl.replace(/\/$/, "")}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: email.trim(), password }),
+      body: JSON.stringify({ email: email.trim(), password, portal: portal.id }),
     });
   } catch {
     throw new AuthError("Cannot reach the server. Check your connection and try again.");
@@ -75,10 +75,9 @@ export async function backendSignIn({ role, email, password }: SignInInput): Pro
   const reply = data as Partial<LoginReply> | null;
   const user = reply?.user;
   if (!reply?.accessToken || !user || !isRole(user.role)) throw new AuthError("The server sent an unexpected answer.");
-  if (user.role !== role) throw new AuthError(`This account is not a ${role} account. Go back and choose the right role.`);
   return {
     token: reply.accessToken,
-    session: { role: user.role, email: user.email, name: user.name, simulated: false, signedInAt: new Date().toISOString() },
+    session: { id: user.id, role: user.role, email: user.email, name: user.name, simulated: false, signedInAt: new Date().toISOString() },
   };
 }
 
@@ -114,7 +113,7 @@ export function loadSession(): DemoSession | null {
         clearSession();
         return null;
       }
-      return { role: parsed.role, email: parsed.email, name: parsed.name, simulated: parsed.simulated !== false, signedInAt: String(parsed.signedInAt ?? "") };
+      return { id: String(parsed.id ?? ""), role: parsed.role, email: parsed.email, name: parsed.name, simulated: parsed.simulated !== false, signedInAt: String(parsed.signedInAt ?? "") };
     }
   } catch {
     // fall through: corrupted storage is treated as signed out
@@ -129,9 +128,3 @@ export function clearSession(): void {
   sessionStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(TOKEN_KEY);
 }
-
-export const dashboardPath: Record<Role, string> = {
-  student: "/student/dashboard",
-  mentor: "/mentor/dashboard",
-  admin: "/admin/dashboard",
-};

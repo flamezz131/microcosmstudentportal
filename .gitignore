@@ -1,6 +1,7 @@
 # Dependencies and build output
 node_modules/
 dist/
+dist-*/
 *.tsbuildinfo
 .vite/
 
@@ -27,3 +28,5 @@ __pycache__/
 backend/.env
 backend/.venv/
 backend/uploads/
+backend/backups/
+backend/initial-logins.csv

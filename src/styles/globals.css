@@ -28,6 +28,7 @@
   --color-line: #e3e8ef;
   --color-amber: #b45309; /* "Demo" labels and warnings only */
   --color-gold: #c9a24a; /* main buttons */
+  --color-danger: #b3261e; /* overdue, delayed, errors */
 
   /* Typography: Raleway for headings, Source Sans 3 for text */
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
@@ -214,6 +215,13 @@
     mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
   }
 
+  /* Down arrow for <Select>, which hides the browser's own. */
+  .select-arrow {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b849b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-size: 18px;
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+  }
   .no-scrollbar {
     scrollbar-width: none;
   }
@@ -287,6 +295,87 @@ html[data-theme="night"] .bg-white\/88 {
 }
 html[data-theme="night"] .text-navy:not(.bg-white) {
   color: var(--color-ink);
+}
+
+/*
+ * Portal colours: navy, cobalt and marigold. They apply to every signed-in screen, the login page
+ * and the registration page. Those layouts set <html data-area="portal"> (see hooks/usePortalArea.ts),
+ * so the public website keeps its own palette. Light and dark follow the same data-theme switch.
+ */
+html[data-area="portal"] {
+  --color-abyss: #0b1226;
+  --color-navy: #121b38;
+  --color-tide: #22305c;
+  --color-ocean: #2a4fc4; /* cobalt: links, icons, active states */
+  --color-ocean-dark: #2646ad;
+  --color-aqua: #4f74e8; /* focus ring */
+  --color-sky: #4f74e8;
+  --color-glow: #b4c5ff;
+  --color-gold: #f0b43c; /* marigold: main buttons */
+  --color-frost: #e9eefb;
+  --color-cloud: #f5f6fa;
+  --color-ink: #151b2e;
+  --color-muted: #5a6379;
+  --color-line: #dde1ec;
+  --color-amber: #93560a;
+  --color-danger: #b3261e;
+  --chart-1: #2f5bd7;
+  --chart-2: #d98a14;
+  color-scheme: light;
+}
+html[data-area="portal"][data-theme="night"] {
+  --color-abyss: #090d19;
+  --color-navy: #10172b;
+  --color-tide: #1f2b50;
+  --color-ocean: #a3b8ff;
+  --color-ocean-dark: #3458cc;
+  --color-aqua: #7f9bff;
+  --color-sky: #4f74e8;
+  --color-glow: #b4c5ff;
+  --color-gold: #f0b43c;
+  --color-frost: #232c44;
+  --color-cloud: #0e1320;
+  --color-ink: #e8ebf5;
+  --color-muted: #9ba5bf;
+  --color-line: #2d3750;
+  --color-amber: #f0bd5e;
+  --color-danger: #ff9d94;
+  --chart-1: #6f8ff5;
+  --chart-2: #c98a1e;
+  color-scheme: dark;
+}
+html[data-area="portal"][data-theme="night"] .bg-white:not(.shine) {
+  background-color: #181e2e;
+}
+html[data-area="portal"][data-theme="night"] .bg-white\/85 {
+  background-color: rgb(14 19 32 / 0.88);
+}
+/* Reports are printed dark on white, whatever the screen mode is. */
+@media print {
+  html[data-area="portal"][data-theme] {
+    --color-abyss: #0b1226;
+    --color-navy: #121b38;
+    --color-tide: #22305c;
+    --color-ocean: #2a4fc4; /* cobalt: links, icons, active states */
+    --color-ocean-dark: #2646ad;
+    --color-aqua: #4f74e8; /* focus ring */
+    --color-sky: #4f74e8;
+    --color-glow: #b4c5ff;
+    --color-gold: #f0b43c; /* marigold: main buttons */
+    --color-frost: #e9eefb;
+    --color-cloud: #f5f6fa;
+    --color-ink: #151b2e;
+    --color-muted: #5a6379;
+    --color-line: #dde1ec;
+    --color-amber: #93560a;
+    --color-danger: #b3261e;
+    --chart-1: #2f5bd7;
+    --chart-2: #d98a14;
+    color-scheme: light;
+  }
+  html[data-area="portal"][data-theme] .bg-white:not(.shine) {
+    background-color: white;
+  }
 }
 
 /* Endless sideways movement for a strip that holds the same items twice (moves by half its own width). */

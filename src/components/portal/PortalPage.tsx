@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/ui/badge";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { fadeUp, stagger } from "@/lib/motion";
+import { usesBackend } from "@/services/auth";
 
-/** Shared frame for the student portal pages: a title with a short line, the demo tag, then the content. */
+/** Shared frame for the portal pages: a title with a short line, then the content. Practice data is tagged "Demo". */
 export function PortalPage({
   title,
   subtitle,
@@ -12,7 +13,7 @@ export function PortalPage({
   children,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -22,7 +23,7 @@ export function PortalPage({
       initial="hidden"
       animate="show"
       variants={stagger(0.08)}
-      className="mx-auto max-w-6xl"
+      className="mx-auto max-w-7xl"
     >
       <motion.header
         variants={fadeUp}
@@ -33,9 +34,9 @@ export function PortalPage({
             <h1 className="text-[clamp(1.7rem,3.2vw,2.4rem)] font-bold">
               {title}
             </h1>
-            <DemoBadge />
+            {!usesBackend && <DemoBadge />}
           </div>
-          <p className="mt-1.5 max-w-2xl text-muted">{subtitle}</p>
+          {subtitle && <div className="mt-1.5 max-w-2xl text-muted">{subtitle}</div>}
         </div>
         {actions}
       </motion.header>

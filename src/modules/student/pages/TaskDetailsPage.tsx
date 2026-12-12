@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { portal } from "@portal/config";
 import { PortalPage } from "@/components/portal/PortalPage";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import { Query } from "../components/States";
 import { statusLabel } from "../components/labels";
 import { PriorityTag, StatusBadge } from "../components/StatusBadge";
 import { useEvidence } from "../components/useEvidence";
+import { Scores } from "@/modules/workspace/components/Scores";
 import { useStudentData } from "../hooks/useStudentData";
 import { dueLabel, timeAgo } from "../services/dates";
 import { studentApi } from "../services";
@@ -48,7 +50,7 @@ function Controls({ task }: { task: TaskDetail }) {
         <p className="text-sm text-muted">
           {task.status === "approved"
             ? "Your mentor approved this task. It cannot be changed."
-            : "You submitted this task. Your mentor will review it."}
+            : "You submitted this task. Your team lead checks it first, then your mentor evaluates it."}
         </p>
       ) : (
         <div className="space-y-5">
@@ -213,14 +215,14 @@ function Comments({ task }: { task: TaskDetail }) {
           <li
             key={c.id}
             className={
-              c.authorRole === "mentor"
+              c.authorRole !== "student"
                 ? "rounded-control bg-frost/70 p-3"
                 : "rounded-control border border-line p-3"
             }
           >
             <p className="text-xs font-semibold text-muted">
               {c.author}
-              {c.authorRole === "mentor" ? " (mentor)" : ""} ·{" "}
+              {c.authorRole !== "student" ? ` (${c.authorRole})` : ""} ·{" "}
               {timeAgo(c.createdAt)}
             </p>
             <p className="mt-1 text-sm">{c.text}</p>
@@ -257,7 +259,7 @@ export default function TaskDetailsPage() {
   const state = useStudentData((api) => api.getTask(taskId), [taskId]);
   return (
     <>
-      <BackLink to="/student/tasks">All tasks</BackLink>
+      <BackLink to={portal.id === "student" ? "/student/tasks" : "/my/tasks"}>My tasks</BackLink>
       <Query state={state} label="Loading task">
         {(t) => (
           <PortalPage
@@ -277,7 +279,7 @@ export default function TaskDetailsPage() {
                     </span>
                     <PriorityTag priority={t.priority} />
                     <Link
-                      to={`/student/projects/${t.projectId}`}
+                      to={`${portal.base}/projects/${t.projectId}`}
                       className="font-medium text-ocean hover:underline"
                     >
                       Open project
@@ -291,7 +293,7 @@ export default function TaskDetailsPage() {
                   />
                 </Panel>
                 {t.reviews.length > 0 && (
-                  <Panel title="Mentor feedback">
+                  <Panel title="Feedback">
                     <ul className="space-y-3">
                       {[...t.reviews].reverse().map((r) => (
                         <li
@@ -301,12 +303,15 @@ export default function TaskDetailsPage() {
                           <p className="text-xs font-semibold text-muted">
                             {r.mentor} · {timeAgo(r.createdAt)} ·{" "}
                             {r.decision === "approved"
-                              ? "Approved"
+                              ? r.stage === "leader"
+                                ? "Checked by the team lead"
+                                : "Approved"
                               : r.decision === "needs_changes"
                                 ? "Changes requested"
                                 : "Comment"}
                           </p>
                           <p className="mt-1 text-sm">{r.text}</p>
+                          {r.scores && <Scores scores={r.scores} />}
                         </li>
                       ))}
                     </ul>

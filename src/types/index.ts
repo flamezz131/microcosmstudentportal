@@ -12,6 +12,7 @@ export interface Provenance {
   isDemo: boolean;
 }
 
+/** The kind of account, and the name of the portal it signs in to. Leading or mentoring a project is a role inside that project. */
 export type Role = "student" | "mentor" | "admin";
 
 export type ProgramSlug =
@@ -127,6 +128,7 @@ export interface Metric extends Provenance {
 }
 
 export interface DemoSession {
+  id: string;
   role: Role;
   email: string;
   name: string;

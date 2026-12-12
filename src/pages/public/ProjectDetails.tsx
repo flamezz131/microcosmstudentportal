@@ -11,7 +11,7 @@ import { getProgram } from "@/data/programs";
 import { projects } from "@/data/projects";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { PageFallback } from "@/layouts/PublicLayout";
+import { PageFallback } from "@/components/common/PageFallback";
 import NotFound from "@/pages/public/NotFound";
 import { contentService } from "@/services/content";
 

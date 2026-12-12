@@ -52,6 +52,7 @@ export default function DashboardPage() {
             ],
             profile: {
               headline: d.profile.headline,
+              photoId: d.profile.photoId,
               skills: d.profile.skills,
               projects: d.activeProjects.map((p) => ({
                 title: p.title,
@@ -81,7 +82,6 @@ export default function DashboardPage() {
                 note: "All active projects",
               },
             ],
-            upcoming: [],
           }}
         >
           <DashboardSections data={d} />

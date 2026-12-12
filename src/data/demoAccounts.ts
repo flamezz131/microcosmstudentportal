@@ -1,12 +1,5 @@
-import type { Role } from "@/types";
+/** Practice-mode account for the SIMULATED login. It gives access to nothing: there is no server behind it. */
+export const demoAccount = { email: "student.demo@si-portal.local", name: "Demo Student" };
 
-/**
- * Demo-mode accounts for the SIMULATED login. These grant no access to anything:
- * the prototype has no backend session. Real authentication must be implemented
- * by the FastAPI backend (see README → Security).
- */
-export const demoAccounts: Record<Role, { email: string; name: string }> = {
-  student: { email: "student.demo@si-portal.local", name: "Demo Student" },
-  mentor: { email: "mentor.demo@si-portal.local", name: "Demo Mentor" },
-  admin: { email: "admin.demo@si-portal.local", name: "Demo Administrator" },
-};
+/** Password of every account made by `python -m app.seed`, which only runs when the server has DEMO_MODE=true. */
+export const seededPassword = "demo-password-123";

@@ -4,16 +4,25 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { CountUp } from "@/components/animations/CountUp";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/Reveal";
-import { Avatar } from "@/components/common/Avatar";
+import { PersonAvatar } from "@/modules/workspace/components/PersonAvatar";
 import { Announcements } from "@/components/portal/Announcements";
 import { DemoBadge } from "@/components/ui/badge";
 import { useAuth } from "@/context/AuthContext";
+import { usesBackend } from "@/services/auth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { easeOut, fadeUp, inView, stagger } from "@/lib/motion";
-import type { DashboardConfig } from "@/pages/dashboards/DashboardHome";
+
+interface DashboardConfig {
+  title: string;
+  greeting: string;
+  focusQuestion: string;
+  nextActions: { title: string; meta: string; to?: string }[];
+  tiles: { label: string; value: string; note: string }[];
+}
 
 export interface StudentProfile {
   headline: string;
+  photoId?: string | null;
   skills: string[];
   projects: { title: string; to: string; role: string }[];
 }
@@ -62,7 +71,7 @@ function ProgressRing({ item, index }: { item: ProgressItem; index: number }) {
             }}
           />
         </svg>
-        <p className="absolute inset-0 grid place-items-center font-display text-3xl font-bold text-white tabular-nums">
+        <p className="absolute inset-0 grid place-items-center font-display text-3xl font-bold text-white lining-nums tabular-nums">
           <span>
             <CountUp value={item.percent} suffix="%" duration={1.6} />
           </span>
@@ -77,14 +86,12 @@ function ProgressRing({ item, index }: { item: ProgressItem; index: number }) {
 /**
  * Student dashboard in a "banner" layout: a photo banner with the greeting, four figure cards that
  * overlap the banner's bottom edge, dark cards for the next actions, and a row of workspace tiles.
- * It reads the same config as DashboardHome, so the data does not change.
  */
 export function BannerDashboard({
   config,
   children,
 }: {
-  config: Omit<DashboardConfig, "nextActions"> & {
-    nextActions: { title: string; meta: string; to?: string }[];
+  config: DashboardConfig & {
     progress?: ProgressItem[];
     profile?: StudentProfile;
   };
@@ -101,25 +108,19 @@ export function BannerDashboard({
       {/* Profile panel: photo space, details, skills and mapped projects (compact, so it does not fill the page) */}
       <motion.section
         variants={fadeUp}
-        className="-mt-8 ml-[calc(50%-50vw)] w-screen bg-[linear-gradient(120deg,var(--color-abyss)_0%,var(--color-tide)_70%,var(--color-ocean)_140%)] text-white lg:-mt-10"
+        className="mx-auto max-w-7xl overflow-hidden rounded-card bg-[linear-gradient(120deg,var(--color-abyss)_0%,var(--color-tide)_70%,var(--color-ocean)_140%)] text-white"
         aria-labelledby="profile-title"
       >
-        <div className="mx-auto max-w-6xl px-5 py-6 sm:px-8 sm:py-8">
+        <div className="px-5 py-6 sm:px-8 sm:py-8">
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="flex shrink-0 flex-col items-center gap-1.5">
-              <Avatar
-                initials={(session?.name ?? "S")
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")
-                  .slice(0, 2)}
-                hue={150}
+              <PersonAvatar
+                id="me"
+                name={session?.name ?? "S"}
+                photoId={config.profile?.photoId}
                 size="xl"
                 className="size-20 text-2xl ring-4 ring-white/25 sm:size-28 sm:text-4xl"
               />
-              <p className="hidden text-[0.7rem] text-white/60 sm:block">
-                Profile photo space
-              </p>
             </div>
             <div className="min-w-0">
               <p className="text-xs text-white/75 sm:text-sm">Good {part},</p>
@@ -130,7 +131,7 @@ export function BannerDashboard({
                 >
                   {session?.name ?? config.title}
                 </h1>
-                <DemoBadge light />
+                {!usesBackend && <DemoBadge light />}
               </div>
               {config.profile && (
                 <p className="mt-0.5 text-sm text-white/80">
@@ -192,10 +193,10 @@ export function BannerDashboard({
           )}
         </div>
       </motion.section>
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         {/* Smaller figure cards */}
         <Stagger
-          className="mx-auto mt-6 grid max-w-4xl gap-3 px-2 sm:grid-cols-2 lg:grid-cols-4"
+          className="mx-auto mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
           gap={0.09}
           delay={0.25}
         >
@@ -212,9 +213,11 @@ export function BannerDashboard({
           ))}
         </Stagger>
 
-        <div className="mt-6">
-          <Announcements />
-        </div>
+        {!usesBackend && (
+          <div className="mt-6">
+            <Announcements />
+          </div>
+        )}
 
         {/* Progress: percentage rings */}
         {config.progress && (
@@ -232,7 +235,7 @@ export function BannerDashboard({
                     How far you are on each goal this month.
                   </p>
                 </div>
-                <DemoBadge light />
+                {!usesBackend && <DemoBadge light />}
               </div>
               <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">
                 {config.progress.map((p, i) => (
@@ -249,7 +252,7 @@ export function BannerDashboard({
             <h2 id="focus-title" className="text-2xl font-bold">
               {config.focusQuestion}
             </h2>
-            <DemoBadge />
+            {!usesBackend && <DemoBadge />}
           </Reveal>
           <Stagger className="mt-8 grid gap-4 lg:grid-cols-3" gap={0.12}>
             {config.nextActions.map((a, i) => (

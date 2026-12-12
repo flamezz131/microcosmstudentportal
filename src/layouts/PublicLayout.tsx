@@ -2,17 +2,10 @@ import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { Suspense, useEffect } from "react";
 import { useLocation, useOutlet } from "react-router-dom";
 import { PageTransition } from "@/components/animations/PageTransition";
+import { PageFallback } from "@/components/common/PageFallback";
 import { ScrollManager } from "@/components/common/ScrollManager";
 import { Footer } from "@/components/navigation/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
-
-export function PageFallback() {
-  return (
-    <div className="grid min-h-[60vh] place-items-center" role="status" aria-label="Loading page">
-      <span className="size-8 animate-spin rounded-full border-2 border-glow border-t-ocean" />
-    </div>
-  );
-}
 
 /** Thin gradient bar at the very top that fills as the reader scrolls the page. */
 function ScrollProgress() {

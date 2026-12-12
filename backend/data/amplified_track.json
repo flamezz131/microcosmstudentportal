@@ -1,0 +1,192 @@
+{
+  "source": "projects_mapping/amplified 2.0 - Project & Team Details.pdf and Amplified_Track_List (3).docx",
+  "notes": [
+    "Emails are placeholders in the college format until the official Microsoft addresses are confirmed.",
+    "Department and year are read from the roll number (24BAD075 = 2024 batch, AI and Data Science).",
+    "Project 2 lists Visagan A C as 25BCS211, which belongs to Monika Riya. The track list says 25BCS445, so that is used.",
+    "Project 11 names Swathi S as lead but leaves her out of the student list. She is added as the lead.",
+    "Project 14 has no lead and project 15 has no description in the document.",
+    "Harshavarthan V is the admin and also mentors four projects. Job titles were given for three mentors; the other four are still to be confirmed.",
+    "Project 4 says 8 team members but lists 5.",
+    "Deivasri M and Prema D are in the track list but not in any project."
+  ],
+  "departments": { "BAD": "Artificial Intelligence and Data Science", "BCS": "Computer Science and Engineering", "BIT": "Information Technology", "BBT": "Biotechnology", "BEE": "Electrical and Electronics Engineering", "BEI": "Electronics and Instrumentation Engineering" },
+  "years": { "24": "3rd year", "25": "2nd year" },
+  "admins": [{ "name": "Harshavarthan V", "email": "harshavarthan.v", "title": "Student Technical Lead" }],
+  "mentors": [
+    { "name": "Nivetha R", "email": "nivetha.r" },
+    { "name": "Harshavarthan V", "email": "harshavarthan.v" },
+    { "name": "Thanammal S R", "email": "thanammal.sr", "title": "Dean, Animal Sciences and Applied Research" },
+    { "name": "Vishnu Narayan M N", "email": "vishnunarayan.mn", "title": "Manager, Microcosm" },
+    { "name": "Hemalatha S", "email": "hemalatha.s" },
+    { "name": "Nethaji Subash M", "email": "nethajisubash.m", "title": "Assistant Manager, Microcosm" },
+    { "name": "Keerthana N", "email": "keerthana.n" },
+    { "name": "Nandhini C", "email": "nandhini.c" }
+  ],
+  "studentMentors": ["24BAD075", "24BCS322", "24BCS290", "24BIT026", "24BIT021", "24BCS323", "24BCS144", "24BAD082"],
+  "students": {
+    "24BAD075": "Mukesh R",
+    "24BCS322": "Vivekha E",
+    "24BCS290": "Swathi S",
+    "24BIT026": "Dhanya V I",
+    "24BIT021": "Deepak M",
+    "24BCS323": "Yashvanthkumar M V",
+    "24BCS144": "Krishna Kumar R",
+    "24BAD082": "Nivedha K",
+    "25BIT047": "Madhushree T G",
+    "25BIT092": "Santhiya G",
+    "25BCS445": "Visagan A C",
+    "25BCS006": "Abhinav K R",
+    "25BCS211": "Monika Riya",
+    "25BBT053": "Sree Ganesh C M",
+    "25BIT119": "Tharumitha C S",
+    "24BCS312": "Vimala V",
+    "25BBT060": "Vinoth S",
+    "25BCS236": "Nisha A G",
+    "25BEE126": "Sudhir K",
+    "25BEI052": "Sri Nidhi N",
+    "25BBT003": "Akshera Pranali",
+    "24BCS023": "Amarnath Sanil Kumar",
+    "25BCS137": "Harshini Sivaprakasam Pillai",
+    "25BAD126": "Vaishnavi D",
+    "24BIT025": "Dhanya Shree C V",
+    "24BIT134": "Delora E",
+    "24BIT024": "Deivasri M",
+    "24BIT088": "Prema D",
+    "25BEE109": "Sarvika K",
+    "25BIT040": "Karthika Y",
+    "25BAD077": "Pooja T",
+    "24BCS282": "Sri Sakthi Vel",
+    "25BAD116": "Sudharshini"
+  },
+  "projects": [
+    {
+      "id": "elephant-behavioural-analysis",
+      "title": "Elephant Behavioural Analysis and Mitigation System (Harvard)",
+      "description": "Harvard elephant project.",
+      "mentors": ["Nivetha R", "Harshavarthan V"],
+      "lead": "24BCS322",
+      "students": ["24BAD075", "24BCS322", "24BCS290", "24BIT026", "24BIT021", "24BCS323", "24BCS144", "24BAD082", "25BEE126", "25BEI052", "25BCS006", "25BCS211"]
+    },
+    {
+      "id": "dairy-cow-computer-vision",
+      "title": "Dairy Cow (Computer Vision)",
+      "description": "A computer vision research project that predicts dairy animal behaviour and monitors animal health using AI and deep learning.",
+      "mentors": ["Thanammal S R"],
+      "lead": "24BCS290",
+      "students": ["24BCS322", "25BBT003", "24BCS290", "25BCS445", "25BEE126", "25BCS236"]
+    },
+    {
+      "id": "sustainability-intelligence-dashboard",
+      "title": "Sustainability Intelligence Dashboard",
+      "description": "A centralized platform for Kumaraguru Institutions to track energy use, carbon emissions, water usage and waste management, with interactive dashboards for data-driven environmental decisions.",
+      "mentors": ["Vishnu Narayan M N"],
+      "lead": "24BAD075",
+      "students": ["24BAD075", "25BAD126", "25BEI052", "25BCS445", "25BEE109"]
+    },
+    {
+      "id": "sugarcane-analytical-dashboard",
+      "title": "Sugarcane Analytical Dashboard (EDF)",
+      "description": "A digital platform for collecting, managing and analysing sugarcane cultivation data. It streamlines field surveys and gives data-driven insights for crop monitoring and decision-making.",
+      "mentors": ["Hemalatha S"],
+      "lead": "24BAD075",
+      "students": ["24BAD075", "24BCS290", "24BIT021", "24BCS023", "25BIT092"]
+    },
+    {
+      "id": "farmer-ai-bot",
+      "title": "Farmer AI Bot (RAG Phone Call Bot)",
+      "description": "A phone-based AI chatbot that answers dairy farmers' questions on farming practices, animal health, nutrition, breeding and farm management, helping them make informed decisions.",
+      "mentors": ["Nethaji Subash M"],
+      "lead": "24BCS144",
+      "students": ["24BCS144", "24BAD082", "24BIT026", "24BIT134", "24BIT025"]
+    },
+    {
+      "id": "institute-ai-bot",
+      "title": "Institute AI Bot (RAG Phone Call Bot)",
+      "description": "An AI voice-call system that lets parents hear their child's attendance, marks, study status and leave details through an ordinary phone call in Tamil or English, with no internet or app needed.",
+      "mentors": ["Harshavarthan V"],
+      "lead": "24BCS323",
+      "students": ["24BCS323", "25BCS211", "24BIT021", "25BAD126", "24BCS290"]
+    },
+    {
+      "id": "wildlife-ai-bot",
+      "title": "Wildlife AI Bot (RAG Phone Call Bot)",
+      "description": "A RAG-based LLM trained on Indian forest and wildlife laws and court judgments. It classifies a reported offence, finds the applicable sections of law and guides forest officers through the investigation.",
+      "mentors": ["Harshavarthan V"],
+      "lead": "24BAD075",
+      "students": ["24BAD075", "24BCS322", "25BCS137", "25BIT119", "25BAD077"]
+    },
+    {
+      "id": "forest-fire-detection",
+      "title": "Forest Fire Detection (UAV)",
+      "description": "An integrated forest fire monitoring system that combines satellite alerts, ground sensors and drones to verify fires, with real-time detection, location mapping and perimeter tracking for faster response.",
+      "mentors": ["Vishnu Narayan M N"],
+      "lead": "25BEE126",
+      "students": ["24BIT134", "25BCS137", "25BEI052", "25BEE126", "25BIT047"]
+    },
+    {
+      "id": "classroom-aqi",
+      "title": "Measuring AQI in Classrooms",
+      "description": "An IoT system that monitors classroom air quality, temperature and humidity in real time, with live visualisation to flag air quality concerns and support healthier learning environments.",
+      "mentors": ["Harshavarthan V"],
+      "lead": "25BEI052",
+      "students": ["24BCS144", "25BEE126", "25BEI052", "25BEE109", "25BAD126"]
+    },
+    {
+      "id": "ksli-website",
+      "title": "KSLI Website",
+      "description": "A centralized website for Kumaraguru Sustainability and Livelihood that showcases its vision, research, projects, CSR initiatives, team members and community services in one place.",
+      "mentors": ["Nethaji Subash M"],
+      "lead": "24BIT025",
+      "students": ["24BCS144", "24BIT025", "24BCS312", "25BIT119", "25BCS006"]
+    },
+    {
+      "id": "samathur-wetland-website",
+      "title": "Samathur Wetland Website",
+      "description": "A website documenting the ecological significance of Samathur Wetland, covering wetland surveys, bird diversity assessments and local flora and fauna to support research and conservation.",
+      "mentors": ["Keerthana N"],
+      "lead": "24BCS290",
+      "students": ["24BCS323", "24BCS282", "25BAD077", "25BIT040", "25BIT092"]
+    },
+    {
+      "id": "manaparai-intelligent-dashboard",
+      "title": "Manaparai Intelligent Dashboard",
+      "description": "A data science platform that analyses and visualises farmer data through interactive dashboards, covering demographics, agricultural performance, productivity and livelihood indicators.",
+      "mentors": ["Nethaji Subash M"],
+      "lead": "24BIT021",
+      "students": ["24BIT021", "25BIT092", "25BCS137", "25BAD116", "25BCS445"]
+    },
+    {
+      "id": "used-product-app",
+      "title": "Used Product App",
+      "description": "A mobile app for verified hostel students to give away, barter or sell usable items such as buckets, books and utensils, saving money and reducing waste on campus.",
+      "mentors": ["Vishnu Narayan M N"],
+      "lead": "24BIT026",
+      "students": ["24BIT134", "24BIT026", "25BCS006", "25BCS236", "25BIT047"]
+    },
+    {
+      "id": "waste-classification-app",
+      "title": "Dry Waste and Wet Waste Classification App",
+      "description": "An AI mobile app that classifies waste from photos and verifies segregation by collection and sorting staff, with a live dashboard for managers on compliance, quantities and recyclable recovery.",
+      "mentors": ["Vishnu Narayan M N"],
+      "lead": null,
+      "students": ["24BCS312", "24BCS282", "25BIT040", "25BAD116"]
+    },
+    {
+      "id": "fodder-biotech-project",
+      "title": "Fodder Biotech Project",
+      "description": "",
+      "mentors": ["Thanammal S R"],
+      "lead": "25BBT053",
+      "students": ["25BBT003", "25BBT060", "25BBT053"]
+    },
+    {
+      "id": "kia-analytical-dashboard",
+      "title": "KIA Analytical Website Dashboard",
+      "description": "A student analytics dashboard for Kumaraguru Institute of Agriculture that combines five years of records with current data, offering student profiles, results, batch-wise analytics and reports.",
+      "mentors": ["Nandhini C"],
+      "lead": "24BAD082",
+      "students": ["24BAD082", "24BCS023", "25BAD116"]
+    }
+  ]
+}

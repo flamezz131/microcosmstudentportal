@@ -2,17 +2,45 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
-// Frontend-only build. It never imports anything outside portal-web/.
+/**
+ * One source tree, three separate web apps. PORTAL picks which one is served or built:
+ *   student (default)  the public website and the student portal   port 5173, dist/
+ *   mentor             the mentor portal                           port 5174, dist-mentor/
+ *   admin              the admin portal                            port 5175, dist-admin/
+ * "@portal/..." points at that app's folder only, so the student app contains no mentor or admin
+ * screens, menus or addresses.
+ */
+const ports = { student: 5173, mentor: 5174, admin: 5175 };
+const portal = (process.env.PORTAL ?? "student") as keyof typeof ports;
+if (!(portal in ports)) throw new Error(`PORTAL must be one of: ${Object.keys(ports).join(", ")}`);
+
+/** The mentor and admin apps get a plain page head that search engines are told to ignore. */
+const privatePage: Plugin = {
+  name: "private-portal-page",
+  transformIndexHtml: (html) =>
+    portal === "student"
+      ? html
+      : html
+          .replace(/<meta name="description"[^>]*>/, '<meta name="robots" content="noindex, nofollow" />')
+          .replace(/<title>.*<\/title>/, "<title>Microcosm</title>")
+          .replace(/if\(\/\^.*?test\(location\.pathname\)\)/, ""),
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), privatePage],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@portal": fileURLToPath(new URL(`./src/portals/${portal}`, import.meta.url)),
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
   },
-  server: { port: 5173, strictPort: true, host: "127.0.0.1" },
-  preview: { port: 4173, strictPort: true, host: "127.0.0.1" },
+  cacheDir: `node_modules/.vite-${portal}`,
+  server: { port: ports[portal], strictPort: true, host: "127.0.0.1" },
+  preview: { port: ports[portal] - 1000, strictPort: true, host: "127.0.0.1" },
   build: {
+    outDir: portal === "student" ? "dist" : `dist-${portal}`,
     rollupOptions: {
       output: {
         manualChunks(id) {

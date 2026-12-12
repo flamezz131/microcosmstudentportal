@@ -8,7 +8,7 @@ import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import NotFound from "@/pages/public/NotFound";
-import { PageFallback } from "@/layouts/PublicLayout";
+import { PageFallback } from "@/components/common/PageFallback";
 import { contentService } from "@/services/content";
 
 export default function StudentProfile() {

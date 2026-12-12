@@ -1,22 +1,44 @@
-# Sustainability Intelligence: portal-web
+# Sustainability Intelligence portal
 
-The public website and role-based portal **frontend** for Sustainability Intelligence
+The public website and project portals for Sustainability Intelligence
 (Microcosm · Kumaraguru Institutions).
 
-> **Independent of the model work.** This folder does not import, read or configure anything in
-> `backend/`, `training/`, `models/`, `evaluation/`, `rag/` or `data/`. The fine-tuned Qwen model is
-> integrated **later**, only through the FastAPI backend's HTTP API (see *Backend integration*).
+It has a public website and three separate portals: **student**, **mentor** and **admin**. The portals share one FastAPI
+server and one PostgreSQL database, which runs in Docker.
+
+## Quick start
+
+1. Open Docker Desktop.
+2. First time only: `npm install`, then copy `backend/.env.example` to `backend/.env`.
+3. `npm run portal`
+
+| | |
+|---|---|
+| Website and student portal | http://127.0.0.1:5173 |
+| Mentor portal | http://127.0.0.1:5174 |
+| Admin portal | http://127.0.0.1:5175 |
+
+## Guides
+
+| File | What it covers |
+|---|---|
+| **[docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)** | **Start here:** the whole project, technology, files and what is left |
+| [docs/PROJECT_TRACKER.md](docs/PROJECT_TRACKER.md) | Portals, tabs, roles, limits, reviews and how numbers are worked out |
+| [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | The Docker database and every table |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | Endpoints and rules |
+| [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) | How the parts connect, settings, tests and known gaps |
 
 ## Stack
 
 React 19 · TypeScript · Vite · Tailwind CSS v4 · shadcn/ui conventions (`cva` + `cn`, `components.json`) ·
 Motion for React · React Router · Lucide · React Hook Form + Zod · Vitest · Playwright.
 
-## Commands (run from `D:\sustainabilityAI\portal-web`)
+## Commands (run from this folder)
 
 ```powershell
 npm install            # install dependencies (once)
-npm run dev            # dev server  → http://127.0.0.1:5173
+npm run portal         # the API and the student, mentor and admin portals (see docs/PROJECT_TRACKER.md)
+npm run dev            # web app only, in practice mode  → http://127.0.0.1:5173
 npm run typecheck      # TypeScript
 npm run lint           # ESLint
 npm run test           # unit tests (Vitest)
@@ -31,24 +53,27 @@ From `d:\…` Vitest can load the setup file twice and fail with *"failed to fin
 **Before `npm run test:e2e`:** run `npm run build` first; Playwright serves `dist/` with `vite preview`.
 If a stale preview server is still on port 4173 it is reused, so stop it first.
 
-## Demo login
+## Demo login (practice mode)
 
-Go to `/login`, choose a role, then click **Fill demo account** (or type the email shown, with any
-8+ character password). Sign-in is **simulated**: nothing leaves the browser and it is not security.
-Dashboards: `/student/dashboard`, `/mentor/dashboard`, `/admin/dashboard`.
+For the real portals with shared data, use `npm run portal`; see [docs/PROJECT_TRACKER.md](docs/PROJECT_TRACKER.md).
+
+Go to `/login` and click **Fill student**. In practice mode sign-in is **simulated**: nothing leaves the browser and it is not security.
+Practice mode has the student portal only. Mentors and admins have their own apps on other ports.
 
 ## Folder map
 
 | Path | What it holds |
 |---|---|
-| `src/app/` | `App.tsx` (providers), `router.tsx` (all routes), `RequireRole.tsx` (demo route guard) |
+| `src/app/` | `App.tsx` (providers), `router.tsx`, `RequireSession.tsx` (sends signed-out visitors to the login page) |
 | `src/layouts/` | `PublicLayout` (navbar, page transitions, footer), `AuthLayout`, `DashboardLayout` |
 | `src/pages/public/` | Home, About, Programs, ProgramDetail, AmplifiedTracks, Students, StudentProfile, Achievements, Projects, ProjectDetails, Events, GetInvolved, Contact, Legal, NotFound |
-| `src/pages/auth/`, `src/pages/dashboards/` | Login gateway; the three role dashboards |
+| `src/pages/auth/`, `src/pages/dashboards/` | Login and registration; the student dashboard layout |
+| `src/portals/` | The three apps: tabs and routes for student, mentor and admin |
+| `src/modules/workspace/` | Screens shared by the three portals |
 | `src/components/sections/home/` | The landing-page sections (Hero … FinalCTA) |
 | `src/components/{cards,common,navigation,forms,auth,animations,ui}/` | Reusable building blocks |
 | `src/data/` | **All website content** (see below) |
-| `src/services/` | `content.ts` (mock data service), `auth.ts` (simulated auth), `apiClient.ts` (future backend) |
+| `src/services/` | `content.ts` (mock data service), `auth.ts` (sign-in), `live.ts` (refreshes open screens after a save) |
 | `src/lib/` | `env.ts`, `validation.ts` (Zod), `motion.ts`, `utils.ts`, `nav.ts` |
 | `src/styles/globals.css` | Design tokens (Deep Ocean & Aqua colours, fonts, radii, shadows, keyframes) |
 | `public/images/` | Web-optimized organization photos (registry: `src/data/images.ts`) |
@@ -90,18 +115,9 @@ All photos are referenced through one registry, `src/data/images.ts`. Change a p
   button shine, and a cursor spotlight on cards (`.spotlight` class + one listener in `lib/spotlight.ts`).
 - Everything honours the OS "reduce motion" setting: no curtain, short fades only.
 
-## Backend integration (later)
-
-- Configure via `.env.local` (copy `.env.example`). `VITE_*` values are **public**; never put secrets there.
-- Components only call `src/services/*`. To go live, replace the mock bodies in `services/content.ts`
-  and `services/auth.ts` with `apiRequest()` calls (`services/apiClient.ts`; cookie sessions, no tokens in
-  localStorage). Planned endpoints are listed in `plannedEndpoints`.
-- The Qwen assistant will be reached only via the backend (`POST /api/v1/ai/chat`); the browser never
-  talks to Ollama or holds model credentials.
-
 ## Security notes
 
-- Simulated login and `RequireRole` are UX only. Real authentication, authorization (RBAC + scopes) and
-  document filtering must be enforced by the FastAPI backend and PostgreSQL RLS.
+- The server decides who may see and change what (`backend/app/modules/tracker/access.py`). `RequireSession` in the web app only sends signed-out visitors to the login page.
+- The mentor and admin portals are separate builds on their own addresses. Nothing in the student build mentions them.
 - No `dangerouslySetInnerHTML` (blocked by ESLint); React escapes all rendered text.
 - Forms are validated with Zod on the client; the backend must validate again.

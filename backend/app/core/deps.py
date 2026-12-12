@@ -24,6 +24,10 @@ def current_user(
     user = db.get(User, data.get("sub"))
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in again.")
+    # Mentor and admin rights need a token from that portal's own sign-in, even for someone who has both.
+    user.portal = data.get("portal", "student")
+    if user.role != user.portal and not (user.portal == "mentor" and user.role in ("student", "admin")):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in again.")
     return user
 
 

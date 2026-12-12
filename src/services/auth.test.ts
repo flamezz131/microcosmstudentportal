@@ -1,23 +1,23 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { demoAccounts } from "@/data/demoAccounts";
+import { demoAccount } from "@/data/demoAccounts";
 import { AuthError, backendSignIn, clearSession, loadSession, persistSession, simulatedSignIn, TOKEN_KEY } from "@/services/auth";
 
 describe("simulated auth", () => {
-  it("signs in with the demo account for the chosen role", async () => {
-    const s = await simulatedSignIn({ role: "mentor", email: demoAccounts.mentor.email.toUpperCase(), password: "long-enough" });
-    expect(s).toMatchObject({ role: "mentor", email: demoAccounts.mentor.email, simulated: true });
+  it("signs in with the demo account", async () => {
+    const s = await simulatedSignIn({ email: demoAccount.email.toUpperCase(), password: "long-enough" });
+    expect(s).toMatchObject({ role: "student", email: demoAccount.email, simulated: true });
   });
 
-  it("rejects an email that belongs to a different role", async () => {
-    await expect(simulatedSignIn({ role: "admin", email: demoAccounts.student.email, password: "long-enough" })).rejects.toBeInstanceOf(AuthError);
+  it("rejects any other email", async () => {
+    await expect(simulatedSignIn({ email: "someone@example.org", password: "long-enough" })).rejects.toBeInstanceOf(AuthError);
   });
 
   it("rejects short passwords", async () => {
-    await expect(simulatedSignIn({ role: "student", email: demoAccounts.student.email, password: "short" })).rejects.toThrow(/at least 8/);
+    await expect(simulatedSignIn({ email: demoAccount.email, password: "short" })).rejects.toThrow(/at least 8/);
   });
 
   it("persists to sessionStorage by default and localStorage when remembered", async () => {
-    const s = await simulatedSignIn({ role: "student", email: demoAccounts.student.email, password: "long-enough" });
+    const s = await simulatedSignIn({ email: demoAccount.email, password: "long-enough" });
     persistSession(s, false);
     expect(sessionStorage.length).toBe(1);
     persistSession(s, true);
@@ -63,7 +63,6 @@ describe("backend sign-in", () => {
     const fetchMock = vi.fn().mockResolvedValue(reply(ok));
     vi.stubGlobal("fetch", fetchMock);
     const { session, token } = await backendSignIn({
-      role: "student",
       email: " demo.student@example.edu ",
       password: "demo-password-123",
     });
@@ -78,6 +77,7 @@ describe("backend sign-in", () => {
     expect(JSON.parse(String(init.body))).toEqual({
       email: "demo.student@example.edu",
       password: "demo-password-123",
+      portal: "student",
     });
   });
 
@@ -92,29 +92,16 @@ describe("backend sign-in", () => {
     );
     await expect(
       backendSignIn({
-        role: "student",
         email: "a@b.edu",
         password: "nope-nope",
       }),
     ).rejects.toThrow("Email or password is wrong.");
   });
 
-  it("refuses an account whose role differs from the chosen role", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(ok)));
-    await expect(
-      backendSignIn({
-        role: "admin",
-        email: "demo.student@example.edu",
-        password: "demo-password-123",
-      }),
-    ).rejects.toBeInstanceOf(AuthError);
-  });
-
   it("explains a network failure", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("failed")));
     await expect(
       backendSignIn({
-        role: "student",
         email: "a@b.edu",
         password: "long-enough",
       }),
@@ -124,6 +111,7 @@ describe("backend sign-in", () => {
   it("stores the token with the session and clears both on sign-out", () => {
     persistSession(
       {
+        id: "u1",
         role: "student",
         email: "a@b.edu",
         name: "A",
@@ -136,6 +124,7 @@ describe("backend sign-in", () => {
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe("tok-123");
     persistSession(
       {
+        id: "u1",
         role: "student",
         email: "a@b.edu",
         name: "A",

@@ -7,8 +7,8 @@ const tones: Record<TaskStatus, string> = {
   in_progress: "bg-gold/25 text-amber",
   submitted: "bg-ocean/15 text-ocean",
   needs_changes: "bg-amber/15 text-amber ring-1 ring-amber/30",
-  approved: "bg-ocean text-white",
-  blocked: "bg-red-500/15 text-red-700 [html[data-theme=night]_&]:text-red-300",
+  approved: "bg-ocean-dark text-white",
+  blocked: "bg-danger/12 text-danger",
   overdue: "bg-red-600 text-white",
 };
 

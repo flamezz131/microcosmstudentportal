@@ -26,6 +26,7 @@ class StudentProfileData(CamelModel):
     github: str
     linkedin: str
     phone: str
+    photo_id: str | None = None
 
 
 class ProfileUpdate(CamelModel):
@@ -67,7 +68,7 @@ class TaskSummary(CamelModel):
 class TaskComment(CamelModel):
     id: str
     author: str
-    author_role: Literal["student", "mentor"]
+    author_role: str  # student, mentor, leader, manager or admin
     text: str
     created_at: UTCDateTime
 
@@ -86,6 +87,8 @@ class TaskReview(CamelModel):
     task_id: str
     mentor: str
     decision: Literal["approved", "needs_changes", "comment"]
+    stage: str = "mentor"  # "leader" = checked by the leader, "mentor" = final evaluation
+    scores: dict[str, int] = {}
     text: str
     created_at: UTCDateTime
 
@@ -144,6 +147,7 @@ class ProjectDetail(ProjectSummary):
 
 
 class WeeklyProgressInput(CamelModel):
+    project_id: str | None = None
     week_start: date
     work_completed: str
     tasks_pending: str = ""
@@ -160,8 +164,18 @@ class WeeklyProgressInput(CamelModel):
         return int(v)
 
 
+class WeeklyNote(CamelModel):
+    id: str
+    author: str
+    author_role: str
+    text: str
+    created_at: UTCDateTime
+
+
 class WeeklyProgress(CamelModel):
     id: str
+    project_id: str | None = None
+    feedback: list[WeeklyNote] = []
     week_start: date
     work_completed: str
     tasks_pending: str

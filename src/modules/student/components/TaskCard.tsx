@@ -33,7 +33,7 @@ export function TaskCard({
         {open && (
           <span
             className={
-              task.status === "overdue" ? "font-semibold text-red-600" : ""
+              task.status === "overdue" ? "font-semibold text-danger" : ""
             }
           >
             · {dueLabel(task.dueDate)}

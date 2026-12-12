@@ -27,7 +27,7 @@ const routes: [string, RegExp][] = [
   ["/contact", /Start a meaningful conversation/i],
   ["/privacy", /Privacy Policy/i],
   ["/terms", /Terms of Use/i],
-  ["/login", /Welcome to Sustainability Intelligence/i],
+  ["/login", /Student portal/i],
   ["/does-not-exist", /could not be found/i],
 ];
 
@@ -115,30 +115,26 @@ test("mobile navigation drawer opens and navigates", async ({ page, isMobile }) 
   await expect(drawer).toBeHidden();
 });
 
-test("role selection, validation and demo sign-in reach each dashboard", async ({ page, isMobile }) => {
-  for (const [role, label, path] of [
-    ["student", /continue as student/i, "/student/dashboard"],
-    ["mentor", /continue as mentor/i, "/mentor/dashboard"],
-    ["admin", /continue as administrator/i, "/admin/dashboard"],
-  ] as const) {
-    await page.goto("/login");
-    await page.getByRole("button", { name: label }).click();
-    await expect(page).toHaveURL(new RegExp(`role=${role}`));
-    await page.getByRole("button", { name: /^sign in$/i }).click();
-    await expect(page.getByText("Email is required")).toBeVisible();
-    await page.getByRole("button", { name: /fill demo account/i }).click();
-    await page.getByRole("button", { name: /^sign in$/i }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(page.getByRole("note")).toContainText("simulated sign-in");
-    if (isMobile) await page.getByRole("button", { name: "Open navigation" }).click();
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page).toHaveURL(/\/login/);
-  }
+test("demo sign-in opens the student portal with its six tabs", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await expect(page.getByText("Email is required")).toBeVisible();
+  await page.getByRole("button", { name: /fill student/i }).click();
+  await page.getByRole("button", { name: /^sign in$/i }).click();
+  await expect(page).toHaveURL(/\/student\/dashboard$/);
+  await expect(page.getByRole("note")).toContainText("simulated sign-in");
+  await expect(page.getByRole("navigation", { name: "Portal" }).getByRole("link")).toHaveCount(6);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
 });
 
-test("dashboards redirect to login when signed out, and to the right role otherwise", async ({ page }) => {
-  await page.goto("/admin/dashboard");
-  await expect(page).toHaveURL(/\/login\?role=admin/);
+test("portal pages redirect to login when signed out, and other portals are not found here", async ({ page }) => {
+  await page.goto("/student/dashboard");
+  await expect(page).toHaveURL(/\/login$/);
+  for (const path of ["/admin/dashboard", "/mentor/dashboard"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: /could not be found/i })).toBeVisible();
+  }
 });
 
 test("contact form validates input", async ({ page }) => {

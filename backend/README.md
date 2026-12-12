@@ -1,26 +1,26 @@
 # Portal backend (FastAPI)
 
-Student Portal API for Kumaraguru Microcosm. Mentor and admin endpoints are added by Developer 2 in `app/api/v1/router.py`.
+Portal API for Kumaraguru Microcosm. The easiest way to run it is `npm run portal` from the repo root.
 
-## Run with Docker (PostgreSQL)
+## Run
 
-```
-docker compose up --build            # from the repo root
-docker compose exec backend python -m app.seed   # demo data, developer machines only
-```
+`npm run portal` from the repo root starts PostgreSQL in Docker, this API and the three web apps.
 
-API docs: http://127.0.0.1:8000/docs. Demo sign-in: `demo.student@example.edu` / `demo-password-123`.
-
-## Run without Docker (SQLite, quick check)
+Only the API, on your own:
 
 ```
+docker compose up -d --wait db          # from the repo root: PostgreSQL on 127.0.0.1:5433
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+cp .env.example .env                    # then set your own JWT_SECRET
 pip install -r requirements-dev.txt
-export DEMO_MODE=true            # Windows PowerShell: $env:DEMO_MODE="true"
-alembic upgrade head && python -m app.seed
+alembic upgrade head
+python -m app.load_track                # the Amplified Track list (data/amplified_track.json)
 uvicorn app.main:app --reload
 ```
+
+The API can also run in Docker: `docker compose --profile api up -d --build` (port 8010).
+
+The database is described in [docs/DATABASE_SCHEMA.md](../docs/DATABASE_SCHEMA.md), and roles and rules in [docs/PROJECT_TRACKER.md](../docs/PROJECT_TRACKER.md).
 
 ## Tests
 
@@ -45,9 +45,10 @@ Proof files are saved in `UPLOAD_DIR` (default `./uploads`, ignored by git). Bac
 app/core        settings, database, JWT and password hashing, sign-in checks
 app/models      every table (shared with the mentor/admin module)
 app/modules/student   router, rules, schemas and service for /api/v1/student
+app/modules/tracker   projects, tasks, documents, reviews, people, analytics (all roles)
 app/api/v1      auth and the combined router
 app/seed.py     demo data (DEMO_MODE only)
-alembic         migrations (0001 all tables, 0002 stored_files)
+alembic         migrations (0001 all tables, 0002 stored_files, 0003 project tracker, 0004 three portals)
 tests           pytest, uses an in-memory SQLite database
 ```
 

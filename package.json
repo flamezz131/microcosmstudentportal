@@ -6,7 +6,8 @@
   "description": "Public website and role-based portal frontend for Sustainability Intelligence. Independent of the model / fine-tuning code.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "portal": "node scripts/portal.mjs",
+    "build": "tsc -b && node scripts/build.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",

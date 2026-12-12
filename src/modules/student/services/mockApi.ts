@@ -532,7 +532,7 @@ export function createMockStudentApi(
           422,
           "You cannot report a week that has not started",
         );
-      if (db.weekly.some((w) => w.weekStart === start))
+      if (db.weekly.some((w) => w.weekStart === start && (w.projectId ?? null) === (input.projectId ?? null)))
         throw new ApiError(409, "You already sent an update for that week");
       if (!(input.hours >= 0 && input.hours <= 80))
         throw new ApiError(422, "Hours must be between 0 and 80");

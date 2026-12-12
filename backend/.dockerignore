@@ -1,0 +1,9 @@
+# Never copy local data or secrets into the image.
+.env
+.env.*
+*.db
+uploads/
+.venv/
+__pycache__/
+.pytest_cache/
+tests/

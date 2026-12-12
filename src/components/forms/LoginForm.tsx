@@ -1,30 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole, Wand2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { portal } from "@portal/config";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
-import { demoAccounts } from "@/data/demoAccounts";
-import { roleCards } from "@/data/roles";
+import { demoAccount, seededPassword } from "@/data/demoAccounts";
 import { env } from "@/lib/env";
 import { loginSchema, type LoginValues } from "@/lib/validation";
 import { AuthError, usesBackend } from "@/services/auth";
-import type { Role } from "@/types";
 
-/** Role-specific sign-in form (React Hook Form + Zod). Calls the SIMULATED auth in this prototype. */
-export function LoginForm({
-  role,
-  onBack,
-  onSubmit,
-  onForgot,
-}: {
-  role: Role;
-  onBack: () => void;
-  onSubmit: (values: LoginValues) => Promise<void>;
-  onForgot: () => void;
-}) {
-  const card = roleCards[role];
-  const Icon = card.icon;
+/** Email and password (React Hook Form + Zod). In a demo build it also offers this portal's sample accounts. */
+export function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => Promise<void> }) {
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const {
@@ -42,32 +29,18 @@ export function LoginForm({
       setFormError(err instanceof AuthError ? err.message : "Sign-in failed. Please try again.");
     }
   });
-
-  const fillDemo = () => {
-    setValue("email", demoAccounts[role].email, { shouldValidate: true });
-    setValue("password", ["demo", role, "access"].join("-"), { shouldValidate: true });
+  const samples = usesBackend ? portal.samples : [{ label: "Student", email: demoAccount.email }];
+  const fill = (email: string) => {
+    setValue("email", email, { shouldValidate: true });
+    setValue("password", seededPassword, { shouldValidate: true });
     setFormError(null);
   };
 
   return (
     <div>
-      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Back to role selection
-      </button>
-
-      <div className="mt-6 flex items-center gap-4 rounded-card border border-line bg-white p-4" style={{ ["--accent" as string]: card.accent }}>
-        <span className="grid size-11 place-items-center rounded-[12px] bg-[var(--accent)] text-white">
-          <Icon className="size-5" aria-hidden />
-        </span>
-        <div>
-          <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">Signing in as</p>
-          <p className="font-display text-lg font-bold">{card.title}</p>
-        </div>
-      </div>
-
-      <form onSubmit={submit} noValidate className="mt-6 space-y-5" aria-label={`${card.title} sign in`}>
+      <form onSubmit={submit} noValidate className="mt-8 space-y-5" aria-label="Sign in">
         <Field id="email" label="Email" error={errors.email?.message}>
-          <Input id="email" type="email" autoComplete="username" placeholder="name@organization.edu" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
+          <Input id="email" type="email" autoComplete="username" placeholder="yourname@kct.ac.in" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
         </Field>
         <Field id="password" label="Password" error={errors.password?.message}>
           <div className="relative">
@@ -91,36 +64,30 @@ export function LoginForm({
             </button>
           </div>
         </Field>
-        <div className="flex items-center justify-between">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
-            <input type="checkbox" className="size-4 rounded border-line accent-ocean" {...register("remember")} /> Remember me
-          </label>
-          <button type="button" onClick={onForgot} className="text-sm font-medium text-ocean hover:underline">
-            Forgot password?
-          </button>
-        </div>
-
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+          <input type="checkbox" className="size-4 rounded border-line accent-ocean" {...register("remember")} /> Remember me
+        </label>
         {formError && (
-          <p role="alert" className="rounded-[10px] border border-amber/30 bg-amber/8 px-4 py-3 text-sm text-amber">
+          <p role="alert" className="rounded-control border border-danger/30 bg-danger/8 px-4 py-3 text-sm text-danger">
             {formError}
           </p>
         )}
-
         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <LockKeyhole aria-hidden />}
           {isSubmitting ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-
-      {env.demoMode && !usesBackend && (
-        <div className="mt-6 rounded-card border border-dashed border-glow bg-frost/60 p-4">
-          <p className="text-sm font-semibold text-ink">Demo mode</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
-            Sign-in is simulated: nothing is sent to a server and this is not secure authentication. Use <span className="font-mono text-ink">{demoAccounts[role].email}</span> with any password of 8+ characters.
-          </p>
-          <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={fillDemo}>
-            <Wand2 aria-hidden /> Fill demo account
-          </Button>
+      {env.demoMode && (
+        <div className="mt-6 rounded-card border border-dashed border-line p-4">
+          <p className="text-sm font-semibold">Sample accounts</p>
+          <p className="mt-0.5 text-xs text-muted">{usesBackend ? "For trying the portal on this computer." : "Practice mode: nothing is sent to a server."}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {samples.map((a) => (
+              <Button key={a.email} variant="secondary" size="sm" onClick={() => fill(a.email)}>
+                Fill {a.label.toLowerCase()}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
     </div>

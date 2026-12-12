@@ -81,10 +81,10 @@ def seed_demo(db: Session) -> dict[str, User]:
         ("sustainability-intelligence-dashboard", stu, "Dashboard testing and data checks"), ("sustainability-intelligence-dashboard", m2, "Mentor"), ("sustainability-intelligence-dashboard", other, "Developer"),
         ("elephant-mitigation", stu, "Image annotation"), ("elephant-mitigation", m1, "Mentor"), ("elephant-mitigation", other, "Model training"),
         ("dairycv", stu, "Data collection and labelling"), ("dairycv", m1, "Mentor"), ("dairycv", other, "Model training"),
-        ("humanoid-ai-farmer-assistant", stu, "Observer (not assigned yet)"), ("humanoid-ai-farmer-assistant", avp, "Lead"),
+        ("humanoid-ai-farmer-assistant", stu, "Observer (not assigned yet)"), ("humanoid-ai-farmer-assistant", avp, "Mentor"),
     ]  # fmt: skip
     for pid, u, role in members:
-        db.add(ProjectMember(project_id=pid, user_id=u.id, member_role=role))
+        db.add(ProjectMember(project_id=pid, user_id=u.id, member_role=role, team_role="mentor" if u.role == "mentor" else "member"))
     for pid, mentor in [("sustainability-intelligence-dashboard", m2), ("elephant-mitigation", m1), ("dairycv", m1), ("humanoid-ai-farmer-assistant", avp)]:
         db.add(MentorAssignment(student_id=stu.id, mentor_id=mentor.id, project_id=pid))
 
@@ -106,6 +106,7 @@ def seed_demo(db: Session) -> dict[str, User]:
     def task(key: str, project: str, ms_key: str, title: str, desc: str, status: str, due: int, progress: int, by: User, priority: str = "medium", approved_days_ago: int | None = None) -> Task:
         t = Task(project_id=project, milestone_id=ms[ms_key].id, student_id=stu.id, assigned_by=by.id, title=title, description=desc,
                  status=status, priority=priority, due_date=_d(due), progress=progress, created_at=_ago(24 * 14),
+                 review_stage="mentor" if status == "submitted" else None,
                  approved_at=_ago(24 * approved_days_ago) if approved_days_ago is not None else None)  # fmt: skip
         db.add(t)
         db.flush()
@@ -171,12 +172,12 @@ def seed_demo(db: Session) -> dict[str, User]:
         return Notification(user_id=stu.id, type=t, title=title, body=body, link=link, created_at=_ago(hours), read_at=_ago(hours - 1) if read else None)
 
     db.add_all([
-        note("changes_requested", "Changes requested on a task", "Mentor 2 asked for changes on “Test the energy chart with sample data”.", f"/student/tasks/{t4.id}", 20),
-        note("task_due_soon", "Task due soon", "“Label 50 new cattle images” is due in 2 days.", f"/student/tasks/{t1.id}", 8),
-        note("event_deadline", "Registration closes soon", "Registration for the Environmental Data Workshop closes in 6 days.", "/student/events/ev-data-workshop", 30),
-        note("task_approved", "Task approved", "Mentor 1 approved “Write the image labelling checklist”.", f"/student/tasks/{t2.id}", 24 * 4, True),
-        note("milestone_due", "Milestone coming up", "“First 500 images labelled” is due in 6 days.", "/student/milestones", 24 * 2, True),
-        note("achievement_earned", "New badge", "You earned the “First step” badge.", "/student/achievements", 24 * 6, True),
+        note("changes_requested", "Changes requested on a task", "Mentor 2 asked for changes on “Test the energy chart with sample data”.", f"/tasks/{t4.id}", 20),
+        note("task_due_soon", "Task due soon", "“Label 50 new cattle images” is due in 2 days.", f"/tasks/{t1.id}", 8),
+        note("event_deadline", "Registration closes soon", "Registration for the Environmental Data Workshop closes in 6 days.", "/events/ev-data-workshop", 30),
+        note("task_approved", "Task approved", "Mentor 1 approved “Write the image labelling checklist”.", f"/tasks/{t2.id}", 24 * 4, True),
+        note("milestone_due", "Milestone coming up", "“First 500 images labelled” is due in 6 days.", "/milestones", 24 * 2, True),
+        note("achievement_earned", "New badge", "You earned the “First step” badge.", "/achievements", 24 * 6, True),
     ])  # fmt: skip
 
     db.add_all([
@@ -193,12 +194,20 @@ def seed_demo(db: Session) -> dict[str, User]:
 
 def main() -> None:
     if not get_settings().demo_mode:
+        if "--if-empty" in sys.argv:
+            return
         sys.exit("Refusing to seed: set DEMO_MODE=true (developer machines only).")
     from app.core.database import SessionLocal
 
+    from app.seed_tracker import seed_tracker
+
     with SessionLocal() as db:
+        if "--if-empty" in sys.argv and db.scalar(select(User.id).limit(1)):
+            return
         seed_demo(db)
-    print(f"Demo data created. Sign in as demo.student@example.edu / {DEMO_PASSWORD}")
+        seed_tracker(db, DEMO_PASSWORD)
+    print(f"Demo data created. Password for every account: {DEMO_PASSWORD}")
+    print("Student portal: demo.student, lead1 (team lead), student.b to student.h. Mentor portal: mentor1 (staff), student.mentor. Admin portal: admin. All @example.edu")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { PortalPage } from "@/components/portal/PortalPage";
-import { Avatar } from "@/components/common/Avatar";
+import { PersonAvatar } from "@/modules/workspace/components/PersonAvatar";
+import { ProfileLinkList } from "@/modules/workspace/components/ProfileLinks";
+import { PhotoControls } from "@/modules/workspace/components/PhotoControls";
+import { usesBackend } from "@/services/auth";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { useToast } from "@/context/ToastContext";
@@ -79,24 +82,18 @@ function ProfileForm({ profile }: { profile: StudentProfileData }) {
           onChange={set("interests")}
         />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="github" label="GitHub link">
-          <Input
-            id="github"
-            value={form.github}
-            onChange={set("github")}
-            placeholder="https://github.com/…"
-          />
-        </Field>
-        <Field id="linkedin" label="LinkedIn link">
-          <Input
-            id="linkedin"
-            value={form.linkedin}
-            onChange={set("linkedin")}
-            placeholder="https://www.linkedin.com/in/…"
-          />
-        </Field>
-      </div>
+      <fieldset className="rounded-control border border-line p-4">
+        <legend className="px-1.5 text-sm font-bold">Link your accounts</legend>
+        <p className="mb-4 text-sm text-muted">Your team, mentors and the admin can open these from your profile.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="github" label={form.github ? "GitHub" : "GitHub (not linked yet)"}>
+            <Input id="github" type="url" value={form.github} onChange={set("github")} placeholder="https://github.com/your-name" />
+          </Field>
+          <Field id="linkedin" label={form.linkedin ? "LinkedIn" : "LinkedIn (not linked yet)"}>
+            <Input id="linkedin" type="url" value={form.linkedin} onChange={set("linkedin")} placeholder="https://www.linkedin.com/in/your-name" />
+          </Field>
+        </div>
+      </fieldset>
       <Field id="phone" label="Phone (optional)">
         <Input id="phone" value={form.phone} onChange={set("phone")} />
       </Field>
@@ -125,15 +122,8 @@ export default function ProfilePage() {
           <div className="grid gap-6 lg:grid-cols-3">
             <Panel className="lg:col-span-1">
               <div className="flex flex-col items-center text-center">
-                <Avatar
-                  initials={p.name
-                    .split(" ")
-                    .map((w) => w[0])
-                    .join("")
-                    .slice(0, 2)}
-                  hue={150}
-                  size="xl"
-                />
+                <PersonAvatar id="me" name={p.name} photoId={p.photoId} size="xl" />
+                {usesBackend && <PhotoControls hasPhoto={!!p.photoId} />}
                 <h2 className="mt-4 text-lg font-bold">{p.name}</h2>
                 <p className="text-sm text-muted">{p.headline}</p>
               </div>
@@ -152,6 +142,9 @@ export default function ProfilePage() {
                   </div>
                 ))}
               </dl>
+              <div className="mt-6">
+                <ProfileLinkList github={p.github} linkedin={p.linkedin} />
+              </div>
               <p className="mt-5 text-xs text-muted">
                 Name, email and roll number come from the college records. Ask
                 an admin to change them.

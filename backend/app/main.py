@@ -15,7 +15,8 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="Sustainability Intelligence Portal API", version="0.1.0", docs_url="/docs", openapi_url="/openapi.json", lifespan=lifespan)
+# The API reference lists every endpoint, so it is only served on a developer machine.
+app = FastAPI(title="Sustainability Intelligence Portal API", version="0.1.0", docs_url="/docs" if settings.demo_mode else None, redoc_url=None, openapi_url="/openapi.json" if settings.demo_mode else None, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

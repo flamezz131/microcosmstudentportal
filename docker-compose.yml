@@ -1,37 +1,46 @@
-# Local development stack: PostgreSQL + the FastAPI backend.
-# Start:  docker compose up --build
-# API:    http://127.0.0.1:8000/docs      Health: http://127.0.0.1:8000/health
-# Demo data (developer machines only):  docker compose exec backend python -m app.seed
-# The React app still runs with `npm run dev` and talks to the API when VITE_USE_MOCKS=false.
+# The portal's PostgreSQL database, and (optionally) the API, in Docker.
+#
+# Usual way:   npm run portal            starts the database here, then the API and the three web apps
+# Only the DB: docker compose up -d --wait db
+# API too:     docker compose --profile api up -d --build      http://127.0.0.1:8010/health
+#
+# The database is on port 5433, because 5432 is often used by a PostgreSQL installed on the computer.
+# Its data lives in the "pgdata" volume and survives restarts. "docker compose down -v" deletes it.
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: portal
-      POSTGRES_PASSWORD: portal
+      POSTGRES_PASSWORD: ${PORTAL_DB_PASSWORD:-portal}
       POSTGRES_DB: portal
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${PORTAL_DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
-      interval: 5s
+      interval: 3s
       timeout: 3s
-      retries: 10
+      retries: 20
+    restart: unless-stopped
 
   backend:
+    profiles: ["api"]
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://portal:portal@db:5432/portal
+      DATABASE_URL: postgresql+psycopg2://portal:${PORTAL_DB_PASSWORD:-portal}@db:5432/portal
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
       DEMO_MODE: ${DEMO_MODE:-true}
-      CORS_ORIGINS: http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:5173,http://localhost:5174
+      EMAIL_DOMAIN: kct.ac.in
+      CORS_ORIGINS: http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175,http://localhost:5173,http://localhost:5174,http://localhost:5175
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${PORTAL_API_PORT:-8010}:8000"
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   pgdata:
+  uploads:

@@ -3,7 +3,7 @@ Evidence file storage. Safety rules:
 - only a short list of file types, checked by extension AND by the first bytes of the file
 - a size limit
 - files are stored under a random name; the student's file name is never used as a path
-- only the owner, a mentor assigned to that student, or an admin can download
+- only the owner, the lead or a mentor of a project they are in, or an admin can download
 - downloads are sent as attachments with nosniff, so a browser never runs them
 """
 
@@ -16,7 +16,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.models import MentorAssignment, StoredFile, User
+from app.models import ProjectMember, StoredFile, User
+from app.modules.tracker import access
 
 ALLOWED = {
     ".pdf": ("application/pdf", b"%PDF"),
@@ -83,8 +84,7 @@ def check_file_link(db: Session, user: User, link: str) -> bool:
 
 
 def can_read(db: Session, user: User, row: StoredFile) -> bool:
-    if user.id == row.owner_id or user.role == "admin":
+    if user.id == row.owner_id or access.is_admin(user):
         return True
-    if user.role == "mentor":
-        return db.scalar(select(MentorAssignment.student_id).where(MentorAssignment.mentor_id == user.id, MentorAssignment.student_id == row.owner_id).limit(1)) is not None
-    return False
+    full = [pid for pid, role in access.project_roles(db, user).items() if role in access.FULL]
+    return db.scalar(select(ProjectMember.user_id).where(ProjectMember.user_id == row.owner_id, ProjectMember.project_id.in_(full)).limit(1)) is not None

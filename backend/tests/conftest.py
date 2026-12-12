@@ -3,6 +3,7 @@ import tempfile
 
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-long-enough-0123456789"
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["EMAIL_DOMAIN"] = ""  # the demo accounts use example.edu
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="portal-test-uploads-")
 
 import pytest
@@ -43,8 +44,9 @@ def client():
     app.dependency_overrides.clear()
 
 
-def login(client: TestClient, email: str) -> dict:
-    r = client.post("/api/v1/auth/login", json={"email": email, "password": DEMO_PASSWORD})
+def login(client: TestClient, email: str, portal: str | None = None) -> dict:
+    portal = portal or ("admin" if email.startswith("admin") else "mentor" if email.startswith(("mentor", "avp")) else "student")
+    r = client.post("/api/v1/auth/login", json={"email": email, "password": DEMO_PASSWORD, "portal": portal})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['accessToken']}"}
 

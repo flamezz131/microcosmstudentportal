@@ -14,3 +14,6 @@ export const env = {
   useMocks: readBool(import.meta.env.VITE_USE_MOCKS as string | undefined, true),
   demoMode: readBool(import.meta.env.VITE_DEMO_MODE as string | undefined, true),
 } as const;
+
+/** Practice mode: sample data for one student, nothing shared. Only the student app has it. */
+export const usesMocks = env.useMocks;

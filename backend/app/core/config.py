@@ -15,10 +15,12 @@ class Settings(BaseSettings):
     jwt_secret: str = DEFAULT_SECRET
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 480
-    cors_origins: str = "http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:5173,http://localhost:5174"
+    cors_origins: str = "http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:5173,http://localhost:5174,http://127.0.0.1:5175,http://localhost:5175"
     demo_mode: bool = False
     upload_dir: str = "./uploads"
     max_upload_mb: int = 5
+    # Accounts must use this college address. Empty allows any address.
+    email_domain: str = ""
 
     def check_secret(self) -> None:
         """A real deployment must set its own long secret. Demo mode may use the placeholder."""

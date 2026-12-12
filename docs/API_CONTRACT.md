@@ -1,9 +1,9 @@
-# Student Portal API contract (Student Developer 1)
+# API contract
 
-Status: **frontend finished against a practice service; backend not built yet.**
-This file is what the FastAPI backend must follow so the screens work without changes.
+The FastAPI backend serves all three portals. With `DEMO_MODE=true` the live reference is at `/docs` on the API.
 
-- Base URL: `VITE_API_BASE_URL` (default `http://127.0.0.1:8000/api/v1`). Student routes live under `/student`.
+- Base URL: `VITE_API_BASE_URL` (default `http://127.0.0.1:8000/api/v1`). The student's own screens use `/student`; everything shared between people is listed under *Shared endpoints* below.
+- Sign in: `POST /auth/login` with `{email, password, portal}`, where `portal` is `student`, `mentor` or `admin`. A wrong portal answers exactly like a wrong password (401). The token belongs to that portal.
 - Auth: `Authorization: Bearer <JWT>`. The student is always taken from the token. **No student id is ever sent in a URL or body.**
 - JSON field names are **camelCase** (use a Pydantic alias generator `to_camel`, `populate_by_name=True`).
 - Dates are `yyyy-mm-dd`; timestamps are ISO 8601 UTC strings.
@@ -27,9 +27,9 @@ Student moves (everything else is refused with 409, `approved` with 403):
 | submitted, approved | nothing (locked) |
 
 `overdue` is derived: an `assigned` or `in_progress` task whose `dueDate` is before today is returned as `overdue`.
-A submission is accepted only when the task is `in_progress`, `needs_changes` or (derived) `overdue`. It sets the task to `submitted` and progress to 100. Only a mentor can set `approved` or `needs_changes` (Developer 2's module).
+A submission is accepted only when the task is `in_progress`, `needs_changes` or (derived) `overdue`. It sets the task to `submitted` and progress to 100. The leader checks it first, then the mentor approves it; both can set `needs_changes` (see `PROJECT_TRACKER.md`).
 
-## Endpoints
+## Student endpoints
 
 | Method and path | Purpose | Body | Returns |
 |---|---|---|---|
@@ -61,11 +61,90 @@ A submission is accepted only when the task is `in_progress`, `needs_changes` or
 
 Attach an uploaded file by putting its `link` (`portal-file:<id>/<name>`) in any `evidenceLinks` list, next to normal web links.
 
-`GET /student/tasks/{id}/submissions` is in the lead's list; the screens read submissions from `TaskDetail`, so it is optional for the first backend release.
+## Shared endpoints
 
-### Validation (same as the practice service)
+Used by every portal. What each person may see or change depends on their role in the project (see `PROJECT_TRACKER.md`). Lists accept `scope`: `mentor` (projects I mentor), `lead` (the project I lead) or `mine` (my own work).
 
-- Weekly update: `workCompleted` and `nextWeekPlan` at least 5 characters; `weekStart` is normalised to that week's Monday and may not be in the future; one update per week (409); `hours` 0 to 80; links must start with `http://` or `https://`.
+**Accounts**
+
+- `POST` `/auth/login`: Sign in to one portal
+- `POST` `/auth/register`: A student asks for an account (needs approval)
+- `GET` `/auth/me`: The signed-in account
+- `GET POST` `/meetings`
+- `DELETE PUT` `/meetings/{meeting_id}`
+- `GET` `/me`: Who I am, and the projects I lead, mentor and work in
+- `GET POST` `/people`
+- `GET` `/people/available`
+- `GET PATCH` `/people/{person_id}`
+- `POST` `/people/{person_id}/password`: a new temporary password (admin)
+- `GET` `/people/{person_id}/portfolio`
+- `GET` `/people/{person_id}/photo`
+- `PUT` `/me/photo`: Set or remove my profile photo
+- `POST` `/people/import`
+- `POST` `/people/{person_id}/status`
+
+**Projects and weekly tracking**
+
+- `GET POST` `/projects`
+- `POST` `/projects/start`: start every planned project (admin)
+- `GET PATCH` `/projects/{project_id}`
+- `POST` `/projects/{project_id}/complete`
+- `POST` `/projects/{project_id}/archive`
+- `POST` `/projects/{project_id}/members`
+- `DELETE` `/projects/{project_id}/members/{user_id}`
+- `POST` `/projects/{project_id}/milestones`
+- `DELETE PUT` `/projects/{project_id}/milestones/{row_id}`
+- `POST` `/projects/{project_id}/deliverables`
+- `DELETE PUT` `/projects/{project_id}/deliverables/{row_id}`
+- `GET` `/projects/{project_id}/weeks/{week}`
+- `PUT` `/projects/{project_id}/weeks`
+- `POST` `/weekly-updates/{entry_id}/feedback`
+- `GET` `/projects/{project_id}/activity`
+- `GET` `/project-reports`
+- `GET` `/projects/{project_id}/report-numbers/{week}`
+- `PUT` `/projects/{project_id}/report`
+- `POST` `/project-reports/{report_id}/feedback`
+
+**Tasks, documents and reviews**
+
+- `GET` `/files/{file_id}`: Download a file
+- `GET POST` `/tasks`
+- `DELETE GET PATCH` `/tasks/{task_id}`
+- `POST` `/tasks/{task_id}/comments`
+- `POST` `/tasks/{task_id}/review`
+- `GET POST` `/documents`
+- `GET` `/documents/{document_id}`
+- `POST` `/documents/{document_id}/versions`
+- `POST` `/documents/{document_id}/review`
+- `GET` `/reviews/queue`
+
+**Blockers and meetings**
+
+- `GET POST` `/issues`
+- `PATCH` `/issues/{issue_id}`
+- `PATCH` `/action-items/{item_id}`
+
+**Events**
+
+- `GET POST` `/events`: events for me; an admin publishes one
+- `DELETE PUT` `/events/{event_id}`: an admin changes or cancels one
+- Students answer with `POST /student/events/{id}/register`
+
+**Dashboards and more**
+
+- `GET` `/overview`
+- `GET` `/analytics`
+- `GET` `/calendar`
+- `GET` `/search`
+- `GET` `/notifications`
+- `GET` `/notifications/unread`
+- `POST` `/notifications/read-all`
+- `PATCH` `/notifications/{notification_id}/read`
+- `GET` `/audit-logs`
+
+## Validation of student input
+
+- Weekly update: `workCompleted` and `nextWeekPlan` at least 5 characters; `weekStart` is normalised to that week's Monday and may not be in the future; one update per project per week (409; `projectId` is optional); `hours` 0 to 80; links must start with `http://` or `https://`.
 - Submission: `note` at least 5 characters; each evidence item is an `http(s)://` link **or** a `portal-file:` link to a file the same student uploaded (someone else's or made-up file links answer 422).
 - Upload: types `.pdf .png .jpg .jpeg .webp .docx .xlsx .pptx .txt .csv`, at most 5 MB (`MAX_UPLOAD_MB`), not empty. The first bytes of the file must match its type (413 too big, 422 wrong type).
 - Event response `status`:
@@ -74,11 +153,11 @@ Attach an uploaded file by putting its `link` (`portal-file:<id>/<name>`) in any
   - `evidence_submitted`: student is `attended` (or already `evidence_submitted`) and at least one evidence link exists.
 - Profile: `bio` up to 500 chars; `github` and `linkedin` start with `http(s)://`; name, email and roll number are never editable here.
 
-### Security rules the backend must enforce
+## Security rules
 
 1. Every query is filtered by the student id from the token. Another student's record answers **404**.
 2. A student can never write `approved`, `needs_changes`, reviews, mentor comments, achievements or another person's data.
 3. Validate every body with Pydantic. Never trust `status` or `progress` from the client without the move table above.
 4. Notifications are created by the server when a mentor assigns, reviews or approves a task, when a due date or event deadline is near, or when an achievement is awarded.
-5. Uploaded files are stored under a random name outside the web root (`UPLOAD_DIR`); the student's file name is cleaned and never used as a path. Only the owner, a mentor assigned to that student, or an admin can download (anyone else gets 404). Downloads are sent as attachments with `X-Content-Type-Options: nosniff`.
+5. Uploaded files are stored under a random name outside the web root (`UPLOAD_DIR`); the student's file name is cleaned and never used as a path. Only the owner, a leader or mentor who shares a project with them, or management can download (anyone else gets 404). Downloads are sent as attachments with `X-Content-Type-Options: nosniff`.
 6. Log task status changes, submissions and event responses in `audit_logs`.

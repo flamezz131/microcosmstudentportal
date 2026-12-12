@@ -17,7 +17,7 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     "noEmit": true,
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@portal/*": ["./src/portals/student/*"], "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }

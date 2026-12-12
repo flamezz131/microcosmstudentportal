@@ -16,7 +16,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "rounded-card border border-line bg-white p-5 shadow-soft",
+        "min-w-0 rounded-card border border-line bg-white p-5 shadow-soft",
         className,
       )}
     >
