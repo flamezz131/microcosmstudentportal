@@ -1,3 +1,4 @@
+import { env } from "@/lib/env";
 import { dataChanged, dataVersion, onDataChanged } from "@/services/live";
 import type { StudentApi } from "../types";
 import { createHttpStudentApi } from "./httpApi";
@@ -9,9 +10,7 @@ import { createMockStudentApi } from "./mockApi";
  *   VITE_USE_MOCKS=false           → FastAPI at VITE_API_BASE_URL
  */
 const useMocks = import.meta.env.VITE_USE_MOCKS !== "false";
-const baseUrl =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
-  "http://127.0.0.1:8000/api/v1";
+const baseUrl = env.apiBaseUrl;
 
 export const mockService = createMockStudentApi();
 /** Calls that change something. After one succeeds, every open screen loads its data again. */

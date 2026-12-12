@@ -37,8 +37,10 @@ export default defineConfig({
     },
   },
   cacheDir: `node_modules/.vite-${portal}`,
-  server: { port: ports[portal], strictPort: true, host: "127.0.0.1" },
-  preview: { port: ports[portal] - 1000, strictPort: true, host: "127.0.0.1" },
+  // The app calls the API at /api/v1 on its own address (as on Vercel, where vercel.json routes /api/* to
+  // the FastAPI service). Locally, /api is forwarded to the API; API_ORIGIN overrides where it runs.
+  server: { port: ports[portal], strictPort: true, host: "127.0.0.1", proxy: { "/api": process.env.API_ORIGIN ?? "http://127.0.0.1:8000" } },
+  preview: { port: ports[portal] - 1000, strictPort: true, host: "127.0.0.1", proxy: { "/api": process.env.API_ORIGIN ?? "http://127.0.0.1:8000" } },
   build: {
     outDir: portal === "student" ? "dist" : `dist-${portal}`,
     rollupOptions: {
