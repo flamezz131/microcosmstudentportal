@@ -16,6 +16,7 @@ export const images = {
   launch: "/images/launch-dashboard.jpg", // Dashboard launch (stage group photo)
   launchCrowd: "/images/launch-dashboard-2.jpg", // Dashboard launch (second frame)
   recruitmentPoster: "/images/recruitment-poster.jpg",
+  heroPoster: "/media/hero-poster.jpg", // first frame of the hero video, shown until the video plays
   fieldResearch: "/images/hero-field-research.jpg", // from the Figma reference
   dashboard: "/images/project-sustainability-dashboard.jpg", // Sustainability Intelligence Dashboard on a laptop (supplied by the team)
   sugarcane: "/images/project-sugarcane.jpg", // Sugarcane project: rows of mature cane in a field (supplied by the team)

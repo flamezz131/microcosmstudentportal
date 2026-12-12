@@ -15,7 +15,7 @@ const pill = "inline-flex h-12 items-center justify-center rounded-full px-7 fon
  * wide pill buttons (charcoal and cream).
  */
 export function Hero() {
-  // Background video: public/media/hero.mp4 (muted, no audio track). If it is missing or cannot play, the photograph stays.
+  // Background video: public/media/hero.mp4 (muted). Until it plays, and if it cannot, its first frame (hero-poster.jpg) shows.
   const [videoFailed, setVideoFailed] = useState(false);
   // As you scroll away, the film drifts down slowly and the text lifts and fades.
   const ref = useRef<HTMLElement>(null);
@@ -30,9 +30,9 @@ export function Hero() {
     <section ref={ref} className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-abyss text-white" aria-labelledby="hero-title">
       <motion.div className="absolute inset-0 -z-20" style={reduce ? undefined : { y: bgY }}>
         <motion.div className="absolute inset-0" initial={{ scale: 1.1, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 2.4, ease: easeOut }}>
-          <SafeImage src={images.fieldResearch} alt="" loading="eager" fetchPriority="high" className="size-full object-cover object-right" />
+          <SafeImage src={images.heroPoster} alt="" loading="eager" fetchPriority="high" className="size-full object-cover object-right" />
           {!videoFailed && (
-            <video className="absolute inset-0 size-full object-cover object-right motion-reduce:hidden" autoPlay muted loop playsInline preload="auto" poster={images.fieldResearch} aria-hidden tabIndex={-1} onError={() => setVideoFailed(true)}>
+            <video className="absolute inset-0 size-full object-cover object-right motion-reduce:hidden" autoPlay muted loop playsInline preload="auto" poster={images.heroPoster} aria-hidden tabIndex={-1} onError={() => setVideoFailed(true)}>
               <source src="/media/hero.mp4" type="video/mp4" onError={() => setVideoFailed(true)} />
             </video>
           )}
