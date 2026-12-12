@@ -17,6 +17,21 @@ export const images = {
   launchCrowd: "/images/launch-dashboard-2.jpg", // Dashboard launch (second frame)
   recruitmentPoster: "/images/recruitment-poster.jpg",
   fieldResearch: "/images/hero-field-research.jpg", // from the Figma reference
+  dashboard: "/images/project-sustainability-dashboard.jpg", // Sustainability Intelligence Dashboard on a laptop (supplied by the team)
+  sugarcane: "/images/project-sugarcane.jpg", // Sugarcane project: rows of mature cane in a field (supplied by the team)
+  dairyYatra: "/images/project-dairy-yatra.jpg", // Dairy Yatra 2027 poster: Kumaraguru Institutions and Environmental Defense Fund (supplied by the team)
+  elephant: "/images/project-elephant.jpg", // Elephant Conservation project: elephants and a calf dust-bathing on grassland (supplied by the team)
+  // Tech and Research Team carousel (home page), supplied by the team
+  galleryMentors: "/images/team-gallery-01-mentors.jpg", // team with mentors at Dr. N. Mahalingam Vigyan Bhavan
+  galleryLaunchGroup: "/images/team-gallery-02-launch-group.jpg", // team and guests at the dashboard launch
+  galleryReportRelease: "/images/team-gallery-03-report-release.jpg", // guests holding the report at the launch
+  galleryResearchSession: "/images/team-gallery-05-research-session.jpg", // team reviewing elephant research footage
+  galleryStall: "/images/team-gallery-06-stall.jpg", // team at the Microcosm stall
+  avp: "/images/avp-saravanan-chandrasekaran.jpg", // Saravanan Chandrasekaran, AVP (portrait, 800x800)
+  mentorVishnu: "/images/mentor-vishnu-narayan.jpg", // Vishnu Narayan M.N (portrait)
+  mentorNethaji: "/images/mentor-nethaji-subash.jpg", // Nethaji Subash M (portrait)
+  mentorThanammal: "/images/mentor-thanammal.jpg", // Thanammal S R (portrait)
+  mentorHarshavarthan: "/images/mentor-harshavarthan.jpg", // Harshavarthan V (head-and-shoulders crop of harsha.avif)
 
   // ── Reference photos (online placeholders, replace later) ───────
   hero: ref("1497436072909-60f360e1d4b1", 2000), // aerial: forest meets turquoise water
@@ -30,7 +45,6 @@ export const images = {
   crops: ref("1625246333195-78d9c38ad449"), // crop rows
   cattle: ref("1500595046743-cd271d694d30"), // cattle at sunset
   dairyCow: ref("1570042225831-d98fa7577f1e"), // dairy cow in a field
-  elephant: ref("1557050543-4d5f4e07ef46"), // elephant in grassland
   lab: ref("1581091226825-a6a2a5aee158"), // engineer working in a lab
   circuit: ref("1518770660439-4636190af475"), // circuit board
   analytics: ref("1551288049-bebda4e38f71"), // analytics dashboard on a screen

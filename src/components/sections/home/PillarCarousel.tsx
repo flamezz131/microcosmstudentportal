@@ -20,7 +20,7 @@ export function PillarCarousel() {
           <li key={k} tabIndex={k < N ? 0 : -1} className="px-2 outline-none lg:px-2.5" style={{ width: `${100 / ITEMS.length}%` }} aria-hidden={k >= N ? true : undefined}>
             <article className="flex h-full min-h-[14rem] flex-col rounded-lg border border-line bg-white p-6 shadow-soft">
               <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-md bg-frost text-ocean">
+                <span className="grid size-11 place-items-center rounded-md bg-sand text-earth">
                   <Icon className="size-5" aria-hidden />
                 </span>
               </div>

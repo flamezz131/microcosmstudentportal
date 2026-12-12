@@ -14,7 +14,7 @@ export function FeaturedStudents() {
   const { status, data, retry } = useAsync(contentService.listStudents, []);
   const students = data?.slice(0, 4) ?? [];
   return (
-    <section id="students" aria-labelledby="students-title" className="bg-[#dbe8dc] py-20 lg:py-28 [html[data-theme=night]_&]:bg-[#17261e]">
+    <section id="students" aria-labelledby="students-title" className="bg-sand py-20 lg:py-28">
       <div className="container-page">
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -54,8 +54,6 @@ export function FeaturedStudents() {
                     {s.department} · {s.year}
                   </p>
                   <div className="mt-auto border-t border-line pt-4">
-                    <p className="mt-5 text-[0.65rem] font-semibold tracking-wider text-muted uppercase">Project</p>
-                    <p className="mt-0.5 text-sm font-medium">{s.project}</p>
                     {s.isDemo && (
                       <span className="mt-3 flex">
                         <DemoBadge />

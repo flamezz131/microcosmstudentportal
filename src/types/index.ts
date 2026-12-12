@@ -15,52 +15,42 @@ export interface Provenance {
 /** The kind of account, and the name of the portal it signs in to. Leading or mentoring a project is a role inside that project. */
 export type Role = "student" | "mentor" | "admin";
 
-export type ProgramSlug =
-  | "amplified-tracks"
-  | "campus-sustainability"
-  | "livestock"
-  | "livelihood"
-  | "research-innovation";
+/** The Amplified edition a project belongs to; the Projects page is divided by this. */
+export type ProjectEdition = "amplified-1" | "amplified-2";
 
-export type ProjectCategory =
-  | "Campus Sustainability"
-  | "Livestock"
-  | "Livelihood"
-  | "Environmental Intelligence"
-  | "AI & Innovation";
-
-export type ProjectStatus = "Active" | "Planning" | "Pilot" | "Completed";
-
-export interface Program extends Provenance {
-  slug: ProgramSlug;
-  title: string;
-  short: string;
-  description: string;
-  image: string;
-  imageAlt: string;
-  objectives: string[];
-  activities: string[];
-  tags: string[];
-}
+export type ProjectStatus = "Launched" | "Ongoing" | "Ongoing — Phase II" | "Prototype Developed" | "Developed" | "Planned";
 
 export interface Project extends Provenance {
   slug: string;
   title: string;
-  category: ProjectCategory;
+  edition: ProjectEdition;
   summary: string;
-  description: string;
+  /** Longer overview for the detail page; omitted when the summary says it all. */
+  description?: string;
   status: ProjectStatus;
-  image: string;
-  imageAlt: string;
+  /** Cover photo. Optional: a project without one shows as a text card. */
+  image?: string;
+  imageAlt?: string;
+  /** Shown in the home page's project panels. */
+  featured?: boolean;
   /** CSS object-position for the cover image, to keep the subject (for example an animal's face) in frame. */
   imagePosition?: string;
+  /** "contain" shows the whole image (for posters and logos with text) instead of cropping it to fill the frame. */
+  imageFit?: "cover" | "contain";
+  /** Colour behind a "contain" image, usually the image's own background, so the frame looks seamless. */
+  imageBackdrop?: string;
   /** Collaborating institution, when there is one. */
   partner?: string;
+  /** Institution the project was built for, when there is one. */
+  developedFor?: string;
+  /** Extra facts worth showing: launch, funding, parent initiative. */
+  note?: string;
+  /** Slug of the Amplified 1.0 project this one carries on (Phase II). */
+  continues?: string;
   objectives: string[];
-  methods: string[];
+  focusAreas: string[];
   team: { role: string; count: number }[];
   milestones: { title: string; done: boolean }[];
-  programSlug: ProgramSlug;
 }
 
 export interface Student extends Provenance {
@@ -69,9 +59,6 @@ export interface Student extends Provenance {
   initials: string;
   department: string;
   year: string;
-  track: string;
-  project: string;
-  projectSlug?: string;
   role: string;
   highlights: string[];
   skills: string[];

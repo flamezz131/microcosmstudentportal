@@ -4,7 +4,6 @@ import { Reveal } from "@/components/animations/Reveal";
 import { Avatar } from "@/components/common/Avatar";
 import { ErrorState } from "@/components/common/States";
 import { DemoBadge } from "@/components/ui/badge";
-import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { useAsync } from "@/hooks/useAsync";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import NotFound from "@/pages/public/NotFound";
@@ -23,7 +22,6 @@ export default function StudentProfile() {
 
   const others = (everyone ?? []).filter((s) => s.id !== student.id).slice(0, 3);
   const facts: [string, string][] = [
-    ["Track", student.track],
     ["Department", student.department],
     ["Year", student.year],
     ["Role", student.role],
@@ -79,19 +77,6 @@ export default function StudentProfile() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
-
-            <Reveal delay={0.08} className="flex flex-col gap-5 rounded-xl bg-abyss p-7 text-white md:flex-row md:items-center md:justify-between md:p-9">
-              <div>
-                <p className="text-sm font-medium text-glow">Current project</p>
-                <p className="mt-1.5 text-xl font-semibold">{student.project}</p>
-                <p className="mt-1 text-sm text-white/70">Role: {student.role}</p>
-              </div>
-              {student.projectSlug && (
-                <ButtonLink to={`/projects/${student.projectSlug}`} variant="light" size="sm" className="shrink-0 self-start md:self-auto">
-                  View project <ArrowNudge />
-                </ButtonLink>
-              )}
             </Reveal>
 
             <Reveal delay={0.12} className="rounded-xl border border-line bg-white p-7 md:p-9">

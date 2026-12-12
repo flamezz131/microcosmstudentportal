@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
  * Accessible modal dialog: focus moves in on open and back on close, Escape and
  * backdrop click close it, Tab is trapped inside, and page scroll is locked.
  */
-export function Modal({ open, onClose, title, children, description }: { open: boolean; onClose: () => void; title: string; description?: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, description, size = "md", focusPanel = false }: { open: boolean; onClose: () => void; title: string; description?: string; children: ReactNode; size?: "md" | "lg"; /** Focus the dialog itself on open (for read-only content), not its first control. */ focusPanel?: boolean }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -21,8 +21,8 @@ export function Modal({ open, onClose, title, children, description }: { open: b
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     const focusFirst = window.setTimeout(() => {
-      const target = panelRef.current?.querySelector<HTMLElement>("input,select,textarea,button:not([data-close])") ?? panelRef.current;
-      target?.focus();
+      const target = (focusPanel ? null : panelRef.current?.querySelector<HTMLElement>("input,select,textarea,button:not([data-close])")) ?? panelRef.current;
+      target?.focus({ preventScroll: true });
     }, 50);
 
     const onKey = (e: KeyboardEvent) => {
@@ -47,7 +47,7 @@ export function Modal({ open, onClose, title, children, description }: { open: b
       document.body.style.overflow = overflow;
       previouslyFocused?.focus();
     };
-  }, [open]);
+  }, [open, focusPanel]);
 
   return createPortal(
     <AnimatePresence>
@@ -63,7 +63,7 @@ export function Modal({ open, onClose, title, children, description }: { open: b
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } }}
             exit={{ opacity: 0, y: 12, scale: 0.98, transition: { duration: 0.15 } }}
-            className="relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-card bg-white p-6 shadow-lift sm:p-8"
+            className={`relative max-h-[88vh] w-full overflow-y-auto rounded-card bg-white p-6 shadow-lift outline-none sm:p-8 ${size === "lg" ? "max-w-3xl" : "max-w-lg"}`}
           >
             <button data-close onClick={onClose} className="absolute top-4 right-4 rounded-md p-1.5 text-muted transition-colors hover:bg-frost hover:text-ink" aria-label="Close dialog">
               <X className="size-5" />

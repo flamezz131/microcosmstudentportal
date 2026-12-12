@@ -27,10 +27,10 @@ export default function Achievements() {
   return (
     <>
       <PageHeader
-        eyebrow="Impact · Achievements"
+        eyebrow="Results"
         title="Recognizing progress with evidence."
         lead="Launches, research collaborations, leadership and project milestones from the Microcosm team."
-        crumbs={[{ label: "Home", to: "/" }, { label: "Impact" }, { label: "Achievements" }]}
+        crumbs={[{ label: "Home", to: "/" }, { label: "Results" }]}
         image={images.stage}
       />
 

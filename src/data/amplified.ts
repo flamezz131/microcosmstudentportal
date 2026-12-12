@@ -11,13 +11,3 @@ export const trackPillars = [
   { icon: CalendarCheck2, title: "Monthly milestones", text: "Monthly plans, weekly milestones and daily tasks keep work on track." },
   { icon: Trophy, title: "Achievements", text: "Evidence-backed portfolios: research, launches and recognition." },
 ];
-
-/** Development journey stages (Amplified Tracks page). */
-export const trackJourney = [
-  { title: "Discover your domain", text: "Attend the orientation and choose a domain that fits your interests." },
-  { title: "Learn with a mentor", text: "Get paired with mentors and senior members who guide your first steps." },
-  { title: "Contribute to live work", text: "Join an active project team and take ownership of real tasks." },
-  { title: "Complete monthly milestones", text: "Plan monthly, deliver weekly milestones and record evidence." },
-  { title: "Lead and coordinate", text: "Step up as a student lead: coordinate tasks, people and partners." },
-  { title: "Showcase verified growth", text: "Build a portfolio of approved work, research and recognition." },
-];

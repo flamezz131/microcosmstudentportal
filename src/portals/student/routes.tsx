@@ -7,15 +7,11 @@ import Home from "@/pages/public/Home";
 import { page, screens } from "../page";
 
 // Home loads eagerly (first paint); every other page is code-split.
-const About = lazy(() => import("@/pages/public/About"));
-const Programs = lazy(() => import("@/pages/public/Programs"));
-const ProgramDetail = lazy(() => import("@/pages/public/ProgramDetail"));
-const AmplifiedTracks = lazy(() => import("@/pages/public/AmplifiedTracks"));
 const Students = lazy(() => import("@/pages/public/Students"));
 const StudentProfile = lazy(() => import("@/pages/public/StudentProfile"));
 const Achievements = lazy(() => import("@/pages/public/Achievements"));
 const Projects = lazy(() => import("@/pages/public/Projects"));
-const ProjectDetails = lazy(() => import("@/pages/public/ProjectDetails"));
+const ProjectRedirect = lazy(() => import("@/pages/public/ProjectRedirect"));
 const Events = lazy(() => import("@/pages/public/Events"));
 const GetInvolved = lazy(() => import("@/pages/public/GetInvolved"));
 const Contact = lazy(() => import("@/pages/public/Contact"));
@@ -50,15 +46,12 @@ export const routes = [
     element: <PublicLayout />,
     children: [
       { path: "/", element: <Home /> },
-      { path: "/about", element: <About /> },
-      { path: "/programs", element: <Programs /> },
-      { path: "/programs/:slug", element: <ProgramDetail /> },
-      { path: "/amplified-tracks", element: <AmplifiedTracks /> },
       { path: "/students", element: <Students /> },
       { path: "/students/:id", element: <StudentProfile /> },
       { path: "/achievements", element: <Achievements /> },
       { path: "/projects", element: <Projects /> },
-      { path: "/projects/:slug", element: <ProjectDetails /> },
+      // There is no separate project page: details open in a popup on /projects. Old links redirect there.
+      { path: "/projects/:slug", element: <ProjectRedirect /> },
       { path: "/events", element: <Events /> },
       { path: "/get-involved", element: <GetInvolved /> },
       { path: "/contact", element: <Contact /> },

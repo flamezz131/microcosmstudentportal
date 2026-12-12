@@ -79,7 +79,7 @@ export function MobileNav({ open, onClose, current }: { open: boolean; onClose: 
             </ul>
             <div className="grid gap-3 border-t border-line p-5">
               <ButtonLink to="/get-involved" variant="secondary">
-                Partner With Us
+                Join Us
               </ButtonLink>
               <ButtonLink to="/login">Login</ButtonLink>
             </div>

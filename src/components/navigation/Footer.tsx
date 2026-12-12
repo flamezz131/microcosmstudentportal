@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { Reveal, Stagger, StaggerItem } from "@/components/animations/Reveal";
 import { Logo } from "@/components/common/Logo";
-import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { footerNav, site } from "@/data/site";
 import { easeOut, inView } from "@/lib/motion";
 
@@ -11,33 +10,8 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="relative overflow-hidden bg-abyss text-white">
-      {/* Closing line with two actions */}
-      <div className="border-b border-white/10">
-        <Stagger
-          className="container-page flex flex-col gap-8 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-20"
-          gap={0.18}
-        >
-          <StaggerItem from="left" className="max-w-3xl tracking-[-0.01em]">
-            <span className="block text-[clamp(1.2rem,2.2vw,1.9rem)] leading-tight font-light text-glow">
-              Students, mentors and partners,
-            </span>
-            <span className="mt-1.5 block text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.05] font-semibold">
-              building for communities.
-            </span>
-          </StaggerItem>
-          <StaggerItem from="right" className="flex flex-wrap gap-3">
-            <ButtonLink to="/get-involved" variant="light" size="lg">
-              Get Involved <ArrowNudge />
-            </ButtonLink>
-            <ButtonLink to="/contact" variant="outline-light" size="lg">
-              Contact the team
-            </ButtonLink>
-          </StaggerItem>
-        </Stagger>
-      </div>
-
       <Stagger
-        className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:py-16"
+        className="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:py-16"
         gap={0.12}
       >
         <StaggerItem className="max-w-sm">

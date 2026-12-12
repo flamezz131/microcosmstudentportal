@@ -25,17 +25,9 @@ export function StudentCard({ student, className }: { student: Student; classNam
           {student.department} · {student.year}
         </p>
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-5 text-sm">
-          <div>
-            <dt className="text-[0.68rem] font-semibold tracking-wider text-muted uppercase">Track</dt>
-            <dd className="mt-0.5 font-medium">{student.track}</dd>
-          </div>
-          <div>
+          <div className="col-span-2">
             <dt className="text-[0.68rem] font-semibold tracking-wider text-muted uppercase">Role</dt>
             <dd className="mt-0.5 font-medium">{student.role}</dd>
-          </div>
-          <div className="col-span-2">
-            <dt className="text-[0.68rem] font-semibold tracking-wider text-muted uppercase">Project</dt>
-            <dd className="mt-0.5 font-medium">{student.project}</dd>
           </div>
         </dl>
         <ul className="mt-4 space-y-1.5">

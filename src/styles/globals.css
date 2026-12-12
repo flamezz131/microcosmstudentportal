@@ -28,11 +28,20 @@
   --color-line: #e3e8ef;
   --color-amber: #b45309; /* "Demo" labels and warnings only */
   --color-gold: #c9a24a; /* main buttons */
+
+  /* Earthy browns: accents only (rules, icon tiles, tags, progress lines, the hero's main pill) */
+  --color-earth: #6f4a30; /* deep brown */
+  --color-clay: #a46c45; /* warm terracotta brown */
+  --color-sand: #efe2cf; /* soft brown-tinted surface */
   --color-danger: #b3261e; /* overdue, delayed, errors */
 
   /* Typography: Raleway for headings, Source Sans 3 for text */
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Raleway", ui-sans-serif, system-ui, sans-serif;
+  /* Home hero statement: a tight grotesque */
+  --font-grotesk: "Instrument Sans", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Italic serif accent inside the hero headline (paired with the grotesque) */
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 
   /* Radii: restrained */
   --radius-card: 8px;
@@ -74,7 +83,8 @@
   --border: var(--color-line);
   --ring: var(--color-aqua);
   --radius: var(--radius-control);
-  --brand-gradient: linear-gradient(120deg, var(--color-aqua) 0%, var(--color-sky) 55%, var(--color-ocean-dark) 100%);
+  /* Gold through clay to deep brown: scroll progress bar and page-change curtain edges */
+  --brand-gradient: linear-gradient(120deg, var(--color-gold) 0%, var(--color-clay) 55%, var(--color-earth) 100%);
 }
 
 @layer base {
@@ -121,6 +131,10 @@
 }
 
 @layer components {
+  /* Full-width horizontal edge shared by the top bar and the home hero, so their text lines up. */
+  .edge-x {
+    @apply w-full px-5 sm:px-8 lg:px-12 2xl:px-16;
+  }
   .container-page {
     @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12;
   }
@@ -266,6 +280,9 @@ html[data-theme="field"] {
   --color-muted: #5d6659;
   --color-line: #e3d9c0;
   --color-amber: #8a6b1e;
+  --color-earth: #6f4a30;
+  --color-clay: #a46c45;
+  --color-sand: #efe2cf;
   color-scheme: light;
 }
 html[data-theme="night"] {
@@ -284,6 +301,10 @@ html[data-theme="night"] {
   --color-muted: #9aab9f;
   --color-line: #2c3a33;
   --color-amber: #d6b561;
+  /* lighter browns so they read on the dark surfaces */
+  --color-earth: #c49a74;
+  --color-clay: #b98259;
+  --color-sand: #2a2219;
   color-scheme: dark;
 }
 /* Surfaces that are plain white in the light mode become dark cards at night (white buttons stay white). */

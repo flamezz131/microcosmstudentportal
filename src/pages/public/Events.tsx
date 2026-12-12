@@ -27,10 +27,10 @@ export default function Events() {
   return (
     <>
       <PageHeader
-        eyebrow="Impact · Events and competitions"
+        eyebrow="Results · Events and competitions"
         title="Learn, compete, present, connect."
         lead="Hackathons, conferences, workshops and competitions for students and mentors."
-        crumbs={[{ label: "Home", to: "/" }, { label: "Impact" }, { label: "Events" }]}
+        crumbs={[{ label: "Home", to: "/" }, { label: "Results", to: "/achievements" }, { label: "Events" }]}
         image={images.hackathon}
       />
       <section className="py-16 lg:py-24">

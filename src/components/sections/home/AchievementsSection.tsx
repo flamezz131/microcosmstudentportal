@@ -7,6 +7,7 @@ import { CardGridSkeleton, ErrorState } from "@/components/common/States";
 import { Badge } from "@/components/ui/badge";
 import { ArrowNudge, ButtonLink } from "@/components/ui/button";
 import { images } from "@/data/images";
+import { projectPopupPath } from "@/data/projects";
 import { useAsync } from "@/hooks/useAsync";
 import { contentService } from "@/services/content";
 
@@ -52,7 +53,7 @@ export function AchievementsSection() {
                   <h3 className="mt-6 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight font-bold">{featured.title}</h3>
                   <p className="mt-4 leading-relaxed text-muted">{featured.summary}</p>
                   <p className="mt-6 text-sm font-medium text-ink">{featured.people}</p>
-                  <ButtonLink to="/projects/campus-sustainability-dashboard" variant="link" className="mt-6 self-start">
+                  <ButtonLink to={projectPopupPath("campus-sustainability-dashboard")} variant="link" className="mt-6 self-start">
                     About the dashboard <ArrowNudge />
                   </ButtonLink>
                 </Reveal>

@@ -13,15 +13,10 @@ function trackErrors(page: Page): string[] {
 
 const routes: [string, RegExp][] = [
   ["/", /Building the technology that sustainable communities need/i],
-  ["/about", /Turning purpose into measurable progress/i],
-  ["/programs", /Where learning meets responsibility/i],
-  ["/programs/livestock", /Livestock Initiatives/i],
-  ["/amplified-tracks", /Amplifying potential/i],
   ["/students", /Student development, made visible/i],
   ["/students/aarav-k", /Aarav K\./i],
   ["/achievements", /Recognizing progress with evidence/i],
-  ["/projects", /Ideas made useful/i],
-  ["/projects/elephant-conservation-cv", /Elephant Conservation/i],
+  ["/projects", /Small ideas, amplified/i],
   ["/events", /Learn, compete, present, connect/i],
   ["/get-involved", /Find your place in the work/i],
   ["/contact", /Start a meaningful conversation/i],
@@ -42,7 +37,7 @@ for (const [path, heading] of routes) {
 
 test("home page shows the organization photos and all sections", async ({ page }) => {
   await page.goto("/");
-  for (const h of ["Amplifying Potential.", "Be Part of the Change."]) {
+  for (const h of ["Tech and Research Team", "Be Part of the Change."]) {
     await expect(page.getByRole("heading", { name: new RegExp(h, "i") })).toBeAttached();
   }
   // Every local organization photo used on the page actually loads.
@@ -55,9 +50,10 @@ test("home page shows the organization photos and all sections", async ({ page }
   const broken = await page.$$eval("img[src^='/images/']", (imgs) => (imgs as HTMLImageElement[]).filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src));
   expect(broken).toEqual([]);
   const srcs = await page.$$eval("img[src^='/images/']", (imgs) => (imgs as HTMLImageElement[]).map((i) => i.getAttribute("src") ?? ""));
-  expect(srcs).toEqual(expect.arrayContaining(["/images/team-microcosm.jpg", "/images/launch-dashboard-2.jpg", "/images/recruitment-poster.jpg"]));
+  // The recruitment poster is on the Events page; the home page no longer has an events section.
+  expect(srcs).toEqual(expect.arrayContaining(["/images/team-gallery-01-mentors.jpg", "/images/launch-dashboard-2.jpg"]));
   // The real group photos are shown at most once each, so the page does not repeat the same people.
-  for (const photo of ["/images/team-microcosm.jpg", "/images/launch-dashboard.jpg", "/images/launch-dashboard-2.jpg"]) {
+  for (const photo of ["/images/team-microcosm.jpg", "/images/launch-dashboard.jpg", "/images/launch-dashboard-2.jpg", "/images/team-gallery-01-mentors.jpg", "/images/team-gallery-02-launch-group.jpg"]) {
     expect(srcs.filter((s) => s === photo).length, photo).toBeLessThanOrEqual(1);
   }
 });
@@ -74,33 +70,44 @@ test("page change plays the curtain and lands at the top of the new page", async
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("desktop dropdown navigation works with mouse and keyboard", async ({ page, isMobile }) => {
+test("desktop navigation: plain tabs, no dropdowns", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop navigation only");
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  await nav.getByRole("button", { name: "Programs" }).hover();
-  await page.getByRole("link", { name: /Amplified Tracks Mentored/ }).click();
-  await expect(page).toHaveURL(/\/amplified-tracks$/);
-  await expect(nav.getByRole("button", { name: "Programs" })).toHaveAttribute("aria-expanded", "false");
+  // Home, Results and Projects only; The Institution and Capabilities are gone, and nothing opens a menu.
+  await expect(nav.getByRole("link")).toHaveText(["Home", "Results", "Projects"]);
+  await expect(nav.getByRole("button")).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Join Us" })).toHaveAttribute("href", "/get-involved");
 
-  await nav.getByRole("button", { name: "Projects" }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.locator("#menu-projects")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#menu-projects")).toBeHidden();
+  await nav.getByRole("link", { name: "Results" }).hover();
+  await expect(page.locator("#menu-results")).toHaveCount(0);
+  await nav.getByRole("link", { name: "Results" }).click();
+  await expect(page).toHaveURL(/\/achievements$/);
 
-  await nav.getByRole("button", { name: "Projects" }).click();
-  await page.getByRole("link", { name: /Livestock Projects/ }).click();
-  await expect(page).toHaveURL(/\/projects\?category=livestock$/);
-  await expect(page.getByRole("link", { name: "Dairy CV" })).toBeVisible();
+  // The Projects page itself is divided into Amplified 1.0 and 2.0.
+  await nav.getByRole("link", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await page.getByRole("button", { name: "Amplified 1.0" }).click();
+  await expect(page).toHaveURL(/\/projects\?category=amplified-1$/);
+  // Only the 1.0 group is shown (the dairy project has the same name in both editions, so scope to the group).
+  await expect(page.locator("#edition-amplified-2")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: /Amplified 1\.0/ }).getByRole("button", { name: "Dairy Animal Behaviour & Health Intelligence" })).toBeVisible();
 });
 
-test("navbar turns solid after scrolling", async ({ page }) => {
+test("removed institution and capabilities pages are not found", async ({ page }) => {
+  for (const path of ["/about", "/programs", "/programs/livestock", "/amplified-tracks"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: /could not be found/i })).toBeVisible();
+  }
+});
+
+test("navbar is visible at the top and turns tinted after scrolling", async ({ page }) => {
   await page.goto("/");
   const header = page.locator("header").first();
+  await expect(header).toBeInViewport();
   await expect(header).toHaveClass(/bg-transparent/);
   await page.mouse.wheel(0, 900);
-  await expect(header).toHaveClass(/bg-white/);
+  await expect(header).toHaveClass(/bg-navy/);
 });
 
 test("mobile navigation drawer opens and navigates", async ({ page, isMobile }) => {
@@ -109,9 +116,11 @@ test("mobile navigation drawer opens and navigates", async ({ page, isMobile }) 
   await page.getByRole("button", { name: "Open menu" }).click();
   const drawer = page.getByRole("navigation", { name: "Mobile" });
   await expect(drawer).toBeVisible();
-  await drawer.getByRole("button", { name: "Impact" }).click();
-  await drawer.getByRole("link", { name: "Events and Competitions" }).click();
-  await expect(page).toHaveURL(/\/events$/);
+  // Plain tabs only: Home, Results and Projects, plus Join Us and Login.
+  await expect(drawer.getByRole("button", { name: /Results|Institution|Capabilities/ })).toHaveCount(0);
+  await expect(drawer.getByRole("link", { name: "Join Us" })).toBeVisible();
+  await drawer.getByRole("link", { name: "Results" }).click();
+  await expect(page).toHaveURL(/\/achievements$/);
   await expect(drawer).toBeHidden();
 });
 
@@ -158,15 +167,25 @@ test("event details open in a modal and close with Escape", async ({ page }) => 
   await expect(dialog).toBeHidden();
 });
 
-test("project cards open project detail pages", async ({ page }) => {
+test("project cards open their details in a popup, not a new page", async ({ page }) => {
   await page.goto("/projects");
-  await page.getByRole("link", { name: "Campus Sustainability Dashboard" }).click();
-  await expect(page).toHaveURL(/\/projects\/campus-sustainability-dashboard$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Campus Sustainability Dashboard");
+  // The dashboard appears in both editions under the same name; the first card is the Amplified 1.0 one.
+  await page.getByRole("button", { name: "Sustainability Intelligence Dashboard", exact: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Sustainability Intelligence Dashboard" })).toBeVisible();
+  await expect(page).toHaveURL(/\/projects\?project=campus-sustainability-dashboard$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/projects$/);
+  // Old project-page addresses open the popup on the Projects page.
+  await page.goto("/projects/elephant-conservation-cv");
+  await expect(page).toHaveURL(/\/projects\?project=elephant-conservation-cv$/);
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Elephant Conservation & Conflict Mitigation" })).toBeVisible();
 });
 
 test("no horizontal overflow on key pages", async ({ page, viewport }) => {
-  for (const path of ["/", "/about", "/amplified-tracks", "/projects", "/projects/elephant-conservation-cv", "/achievements", "/students", "/login", "/events", "/get-involved", "/contact"]) {
+  for (const path of ["/", "/projects", "/projects?project=elephant-conservation-cv", "/achievements", "/students", "/login", "/events", "/get-involved", "/contact"]) {
     await page.goto(path);
     await page.waitForTimeout(300);
     // On mobile the browser widens the layout viewport to fit overflowing content, so compare with the device width.

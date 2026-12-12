@@ -1,19 +1,22 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ChevronDown, Menu } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Logo } from "@/components/common/Logo";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { MobileNav } from "@/components/navigation/MobileNav";
-import { ButtonLink } from "@/components/ui/button";
 import { mainNav } from "@/data/site";
 import { activeGroup } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import type { NavGroup } from "@/types";
 
+/** Plain links in the site's text font (Source Sans 3), used for every item in the top bar. */
+const barLink = "rounded-sm font-sans text-[0.95rem] font-medium tracking-[0.01em] text-white transition-opacity hover:opacity-70";
+
 /**
- * Sticky site navigation. Transparent over the dark hero / page header,
- * solid once the page scrolls. Desktop dropdowns open on hover, click or keyboard.
+ * Sticky site navigation, laid out like an editorial storefront: links on the left, the logo centred,
+ * account items on the right, all on the same edge as the hero text. Transparent over the hero,
+ * tinted once the page scrolls.
  */
 export function Navbar() {
   const { pathname, search, hash } = useLocation();
@@ -25,7 +28,7 @@ export function Navbar() {
   const mobileOpen = menu.route === routeKey && menu.mobile;
   const setOpenMenu = (desktop: string | null) => setMenu({ route: routeKey, desktop, mobile: false });
   const setMobileOpen = (mobile: boolean) => setMenu({ route: routeKey, desktop: null, mobile });
-  // On the home page the bar is hidden when the page opens and slides in once you start scrolling.
+  // The bar is always visible: transparent over the top of the page, tinted once the page scrolls.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -33,9 +36,6 @@ export function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  // Only the home page starts without the bar; every inner page keeps it visible.
-  const isHome = pathname === "/";
-  const hideBar = isHome && !scrolled && !openMenu && !mobileOpen;
   const solid = false; // the bar is always deep indigo, so the links stay light
   const current = activeGroup(pathname);
 
@@ -45,48 +45,51 @@ export function Navbar() {
         Skip to content
       </a>
       <motion.header
-        initial={isHome ? { y: "-100%", opacity: 1 } : { y: -24, opacity: 0 }}
-        animate={{ y: hideBar ? "-100%" : 0, opacity: 1 }}
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color,backdrop-filter] duration-300",
-          "border-b backdrop-blur-xl backdrop-saturate-150",
-          scrolled || openMenu || mobileOpen ? "border-white/10 bg-navy/55" : "border-transparent bg-transparent",
+          // Fully clear over the top of the page (no blur band); tinted and blurred once it scrolls.
+          "border-b",
+          scrolled || openMenu || mobileOpen ? "border-white/10 bg-navy/55 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-transparent",
         )}
       >
-        <div className="container-page flex h-[4.5rem] items-center gap-6">
-          <Link to="/" aria-label="Kumaraguru Microcosm Smart Portal: home" className="shrink-0 rounded-md">
-            <Logo tone={solid ? "dark" : "light"} narrowHidesSecond />
-          </Link>
-
-          <nav aria-label="Main" className="mx-auto hidden lg:block">
-            <ul className="flex items-center gap-1" onMouseLeave={() => setOpenMenu(null)}>
-              {mainNav.map((group) => (
-                <NavItem key={group.label} group={group} solid={solid} active={current === group.label} open={openMenu === group.label} setOpen={(o) => setOpenMenu(o ? group.label : null)} />
-              ))}
-            </ul>
-          </nav>
-
-          <div className="ml-auto hidden items-center gap-2 lg:ml-0 lg:flex">
-            <Link to="/get-involved" className={cn("rounded-md px-3 py-2 text-sm font-medium transition-colors", solid ? "text-ink hover:text-ocean" : "text-white/85 hover:text-white")}>
-              Partner With Us
-            </Link>
-            <ButtonLink to="/login" size="sm" variant={solid ? "primary" : "light"} className="px-4">
-              Login <ArrowRight className="transition-transform group-hover/btn:translate-x-0.5" />
-            </ButtonLink>
-            <ThemeToggle className="ml-1" />
+        {/* Three columns on one edge with the hero: links on the left, the logo centred, account items on the right. */}
+        <div className="edge-x grid h-[4.5rem] grid-cols-[1fr_auto_1fr] items-center gap-4">
+          <div className="flex items-center">
+            <nav aria-label="Main" className="hidden lg:block">
+              <ul className="flex items-center gap-9" onMouseLeave={() => setOpenMenu(null)}>
+                {mainNav.map((group) => (
+                  <NavItem key={group.label} group={group} solid={solid} active={current === group.label} open={openMenu === group.label} setOpen={(o) => setOpenMenu(o ? group.label : null)} />
+                ))}
+              </ul>
+            </nav>
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className="-ml-2 grid size-10 place-items-center rounded-md text-white transition-colors hover:bg-white/10 lg:hidden"
+            >
+              <Menu className="size-6" />
+            </button>
           </div>
 
-          <ThemeToggle className="ml-auto lg:hidden" />
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className={cn("grid size-10 place-items-center rounded-md transition-colors lg:hidden", solid ? "text-ink hover:bg-frost" : "text-white hover:bg-white/10")}
-          >
-            <Menu className="size-6" />
-          </button>
+          <Link to="/" aria-label="Kumaraguru Microcosm Smart Portal: home" className="justify-self-center rounded-md">
+            <Logo tone="light" narrowHidesSecond />
+          </Link>
+
+          <div className="flex items-center justify-end gap-7">
+            <Link to="/get-involved" className={cn(barLink, "hidden lg:inline-flex")}>
+              Join Us
+            </Link>
+            <Link to="/login" className={cn(barLink, "hidden items-center gap-2 lg:inline-flex")}>
+              <UserRound className="size-[1.15rem]" strokeWidth={1.6} aria-hidden />
+              Login
+            </Link>
+            <ThemeToggle className="-mr-2 border-transparent bg-transparent hover:bg-white/10" />
+          </div>
         </div>
       </motion.header>
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} current={current} />
@@ -96,9 +99,10 @@ export function Navbar() {
 
 function NavItem({ group, solid, active, open, setOpen }: { group: NavGroup; solid: boolean; active: boolean; open: boolean; setOpen: (o: boolean) => void }) {
   const ref = useRef<HTMLLIElement>(null);
-  const base = cn("relative flex items-center gap-1 rounded-md px-3.5 py-2 text-sm font-medium transition-colors", solid ? "text-ink/80 hover:text-ink" : "text-white/80 hover:text-white", active && (solid ? "text-ocean" : "text-white"));
+  const base = cn("relative flex items-center gap-1 py-2", barLink, solid && "text-ink");
+  // The current page gets a fine rule under its label.
   const indicator = active && (
-    <motion.span layoutId="nav-active" className={cn("absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full", solid ? "bg-brand" : "bg-white")} transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+    <motion.span layoutId="nav-active" className={cn("absolute inset-x-0 bottom-0.5 h-px", solid ? "bg-ink" : "bg-white")} transition={{ type: "spring", stiffness: 380, damping: 32 }} />
   );
 
   // Close the dropdown on Escape or when focus leaves it.
