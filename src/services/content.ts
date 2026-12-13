@@ -20,7 +20,6 @@ export const contentService = {
   listProjects: (): Promise<Project[]> => mock(projects),
   getProject: async (slug: string): Promise<Project | null> => (await mock(projects)).find((p) => p.slug === slug) ?? null,
   listStudents: (): Promise<Student[]> => mock(students),
-  getStudent: async (id: string): Promise<Student | null> => (await mock(students)).find((s) => s.id === id) ?? null,
   listAchievements: (): Promise<Achievement[]> => mock(achievements),
   listEvents: async (): Promise<PortalEvent[]> =>
     (await mock(events)).sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999")),

@@ -12,14 +12,14 @@ export default function Students() {
   useDocumentTitle("Students");
   const { status, data, retry } = useAsync(contentService.listStudents, []);
   const [query, setQuery] = useState("");
-  const filtered = (data ?? []).filter((s) => `${s.name} ${s.department} ${s.role}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered = (data ?? []).filter((s) => `${s.name} ${s.department} ${s.year}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <>
       <PageHeader
-        eyebrow="Amplified Tracks · Students"
+        eyebrow="Amplified Track · Students"
         title="Student development, made visible."
-        lead="Profiles of students in Amplified Tracks. The profiles below are demonstration data until consented, verified profiles are published."
+        lead="The students of the Microcosm Amplified Track, across computer science, AI and data science, information technology, biotechnology and engineering."
         crumbs={[{ label: "Home", to: "/" }, { label: "Students" }]}
       />
       <section className="py-16 lg:py-24">
@@ -27,7 +27,7 @@ export default function Students() {
           <div className="flex justify-end">
             <label className="w-full lg:w-72">
               <span className="sr-only">Search students</span>
-              <Input type="search" placeholder="Search by name, department or role…" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} />
+              <Input type="search" placeholder="Search by name, department or year…" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} />
             </label>
           </div>
           <div className="mt-10">
@@ -35,7 +35,7 @@ export default function Students() {
             {status === "error" && <ErrorState onRetry={retry} />}
             {status === "success" &&
               (filtered.length ? (
-                <Stagger key={query} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <Stagger key={query} className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
                   {filtered.map((s) => (
                     <StaggerItem key={s.id}>
                       <StudentCard student={s} />

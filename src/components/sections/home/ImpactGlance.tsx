@@ -1,5 +1,4 @@
 import { motion } from "motion/react";
-import { Globe2, GraduationCap, Layers3, Users } from "lucide-react";
 import { CountUp } from "@/components/animations/CountUp";
 import { Reveal } from "@/components/animations/Reveal";
 import { useAsync } from "@/hooks/useAsync";
@@ -7,11 +6,8 @@ import { easeOut } from "@/lib/motion";
 import { contentService } from "@/services/content";
 import type { Metric } from "@/types";
 
-
-const icons = { partner: Globe2, students: GraduationCap, mentors: Users, initiatives: Layers3 } as const;
-
+/** One figure: the number on top, then its label and a short description. No icon, no badge. */
 function StatTile({ m, i }: { m: Metric; i: number }) {
-  const Icon = icons[m.key as keyof typeof icons] ?? Layers3;
   return (
     <motion.li
       initial={{ opacity: 0, y: 32, scale: 0.94 }}
@@ -19,31 +15,15 @@ function StatTile({ m, i }: { m: Metric; i: number }) {
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.7, ease: easeOut, delay: 0.1 + i * 0.1 }}
       whileHover={{ y: -6 }}
-      className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-line bg-white p-6 shadow-sm transition-colors duration-500 hover:border-ocean/40"
+      className="group relative flex flex-col overflow-hidden rounded-[1.75rem] border border-line bg-white p-7 shadow-sm transition-colors duration-500 hover:border-ocean/40"
     >
       {/* soft light that grows from the corner on hover */}
       <span className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-ocean/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
-      <div className="flex items-start justify-between">
-        <motion.span
-          initial={{ scale: 0, rotate: -90 }}
-          whileInView={{ scale: 1, rotate: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 160, damping: 12, delay: 0.35 + i * 0.1 }}
-          className="grid size-11 place-items-center rounded-2xl bg-frost text-ocean ring-1 ring-line"
-        >
-          <Icon className="size-5" aria-hidden />
-        </motion.span>
-        {m.isDemo && (
-          <span className="rounded-full border border-line px-2 py-0.5 text-[0.6rem] font-semibold tracking-wider text-muted uppercase" title="Illustrative value: replace with a verified figure">
-            Illustrative
-          </span>
-        )}
-      </div>
-      <p className="mt-6 font-display text-ocean text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none font-bold tracking-[-0.04em] tabular-nums">
+      <p className="font-display text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none font-bold tracking-[-0.04em] text-ocean tabular-nums">
         <CountUp value={m.value} suffix={m.suffix} />
       </p>
-      <p className="mt-3 text-base font-semibold">{m.label}</p>
-      <p className="mt-1 text-[0.82rem] leading-snug text-muted">{m.description}</p>
+      <p className="mt-5 text-base font-semibold text-ink">{m.label}</p>
+      <p className="mt-1.5 text-[0.85rem] leading-snug text-muted">{m.description}</p>
     </motion.li>
   );
 }

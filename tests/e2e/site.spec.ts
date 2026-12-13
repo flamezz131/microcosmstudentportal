@@ -14,7 +14,6 @@ function trackErrors(page: Page): string[] {
 const routes: [string, RegExp][] = [
   ["/", /Building the technology that sustainable communities need/i],
   ["/students", /Student development, made visible/i],
-  ["/students/aarav-k", /Aarav K\./i],
   ["/achievements", /Recognizing progress with evidence/i],
   ["/projects", /Small ideas, amplified/i],
   ["/events", /Learn, compete, present, connect/i],

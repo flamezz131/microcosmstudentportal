@@ -8,7 +8,6 @@ import { page, screens } from "../page";
 
 // Home loads eagerly (first paint); every other page is code-split.
 const Students = lazy(() => import("@/pages/public/Students"));
-const StudentProfile = lazy(() => import("@/pages/public/StudentProfile"));
 const Achievements = lazy(() => import("@/pages/public/Achievements"));
 const Projects = lazy(() => import("@/pages/public/Projects"));
 const ProjectRedirect = lazy(() => import("@/pages/public/ProjectRedirect"));
@@ -47,7 +46,6 @@ export const routes = [
     children: [
       { path: "/", element: <Home /> },
       { path: "/students", element: <Students /> },
-      { path: "/students/:id", element: <StudentProfile /> },
       { path: "/achievements", element: <Achievements /> },
       { path: "/projects", element: <Projects /> },
       // There is no separate project page: details open in a popup on /projects. Old links redirect there.

@@ -59,11 +59,9 @@ export interface Student extends Provenance {
   initials: string;
   department: string;
   year: string;
-  role: string;
-  highlights: string[];
-  skills: string[];
-  bio: string;
-  /** Hue (0-360) for the generated avatar; real photos replace this later. */
+  /** Photo path (public/images/students/...). Without one, the card shows initials. */
+  photo?: string;
+  /** Hue (0-360) for the initials placeholder. */
   hue: number;
 }
 
