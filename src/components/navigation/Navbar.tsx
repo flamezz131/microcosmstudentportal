@@ -76,8 +76,14 @@ export function Navbar() {
             </button>
           </div>
 
-          <Link to="/" aria-label="Kumaraguru Microcosm Smart Portal: home" className="justify-self-center rounded-md">
+          {/* Logos with a small spaced line underneath naming the team, centred as one lockup */}
+          <Link to="/" aria-label="Kumaraguru Microcosm Tech and Research Team: home" className="flex flex-col items-center justify-self-center rounded-md">
             <Logo tone="light" narrowHidesSecond />
+            <span aria-hidden className="mt-1 flex items-center gap-2 font-sans text-[0.55rem] font-semibold tracking-[0.32em] whitespace-nowrap text-white/75 uppercase sm:text-[0.6rem]">
+              <span className="h-px w-3 bg-white/35" />
+              Tech and Research Team
+              <span className="h-px w-3 bg-white/35" />
+            </span>
           </Link>
 
           <div className="flex items-center justify-end gap-7">
