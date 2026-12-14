@@ -259,6 +259,20 @@
 }
 
 
+/* Home page students section: its own background and card colours per mode (night is the default). */
+:root {
+  --students-bg: #1c2823;
+  --students-card: #121a16;
+  --students-button: #121a16;
+  --students-ring: #1c2823;
+}
+html[data-theme="field"] {
+  --students-bg: #dbe8dc;
+  --students-card: #f2f6f4;
+  --students-button: #ffffff;
+  --students-ring: #a46c45;
+}
+
 /*
  * Two colour modes: "night" (Night Lab, near-black green with soft layers and gold accents) and "field" (Field Journal, cream paper, forest green bars and gold buttons).
  * They only change the colour tokens above, so every component re-colours itself.

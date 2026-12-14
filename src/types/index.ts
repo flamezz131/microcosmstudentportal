@@ -61,8 +61,16 @@ export interface Student extends Provenance {
   year: string;
   /** Photo path (public/images/students/...). Without one, the card shows initials. */
   photo?: string;
+  /**
+   * Where the face is in the photo, so the home cards can line every face up at the same level:
+   * x, y = face centre as a fraction of the photo's width and height; size = face height as a fraction
+   * of the photo's width; aspect = photo height / width. Measured from the image files.
+   */
+  face?: { x: number; y: number; size: number; aspect: number };
   /** Hue (0-360) for the initials placeholder. */
   hue: number;
+  /** LinkedIn profile URL. Empty for now: the card shows the logo without a link until one is added. */
+  linkedin?: string;
 }
 
 export type AchievementCategory =
