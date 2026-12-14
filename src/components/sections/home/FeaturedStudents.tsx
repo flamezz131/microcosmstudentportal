@@ -9,8 +9,21 @@ import { useAsync } from "@/hooks/useAsync";
 import { contentService } from "@/services/content";
 import type { Student } from "@/types";
 
-/** How many students the home page shows before "View all students". */
-const FIRST = 8;
+/**
+ * The students the home page shows before "View all students" (listed by id, so the list's order in
+ * students.ts never decides who is here). Everyone else goes into the year groups below.
+ */
+const FIRST = new Set([
+  "deepak-m",
+  "dhanya-v-i",
+  "krishna-kumar-r",
+  "m-v-yashvanthkumar",
+  "mukesh-r",
+  "nivedha-k",
+  "shruthi-v",
+  "swathi-s",
+  "vivekha-e",
+]);
 
 /** Order of the year groups under "View all students": 3rd year first, then 2nd year. */
 const YEARS = ["3rd year", "2nd year"];
@@ -19,7 +32,7 @@ const YEARS = ["3rd year", "2nd year"];
 const HIDDEN = new Set(["deivasri-m", "prema-d", "sarvika-k"]);
 
 /**
- * Amplified Track students: the first eight in a grid, sorted by name; "View all students" reveals everyone else
+ * Amplified Track students: the FIRST nine in a grid, sorted by name; "View all students" reveals everyone else
  * in place, grouped by year (3rd year, then 2nd year) and sorted by name within each group
  * ("Show fewer" folds them away again).
  */
@@ -28,8 +41,8 @@ export function FeaturedStudents() {
   const [showAll, setShowAll] = useState(false);
   const all = data ?? [];
   const byName = (a: Student, b: Student) => a.name.localeCompare(b.name, "en", { sensitivity: "base" });
-  const first = all.slice(0, FIRST).sort(byName);
-  const rest = all.slice(FIRST).filter((s) => !HIDDEN.has(s.id));
+  const first = all.filter((s) => FIRST.has(s.id)).sort(byName);
+  const rest = all.filter((s) => !FIRST.has(s.id) && !HIDDEN.has(s.id));
   const groups = YEARS.map((year) => ({ year, students: rest.filter((s) => s.year === year).sort(byName) })).filter((g) => g.students.length > 0);
 
   // Every card (and black text panel) in the section gets the height of the tallest one (across all grids), and again whenever the layout resizes.

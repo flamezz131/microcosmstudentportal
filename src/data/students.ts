@@ -2,7 +2,7 @@ import type { Student } from "@/types";
 
 /**
  * Microcosm Amplified Track students (from the Amplified Track list supplied by the team), in list order.
- * The home page shows the first eight; "View all students" and the Students page show everyone.
+ * The home page shows nine chosen students first (FIRST in FeaturedStudents.tsx); "View all students" and the Students page show everyone.
  * Only the name, year, department and (where supplied) a photo are published. Roll numbers are NOT
  * stored here: everything in this file ships to every visitor's browser.
  * Year and department come from the roll number: 24 = 3rd year, 25 = 2nd year; BAD = Artificial
@@ -13,12 +13,13 @@ import type { Student } from "@/types";
  */
 export const students: Student[] = [
   { id: "mukesh-r", name: "Mukesh R", initials: "MR", year: "3rd year", department: "Artificial Intelligence and Data Science", photo: "/images/students/mukesh-r.jpg", face: { x: 0.515, y: 0.515, size: 0.412, aspect: 1.403 }, hue: 205, isDemo: false },
-  { id: "vivekha-e", name: "Vivekha E", initials: "VE", year: "3rd year", department: "Computer Science and Engineering", hue: 178, isDemo: false },
+  { id: "vivekha-e", name: "Vivekha E", initials: "VE", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/vivekha-e.jpg", face: { x: 0.498, y: 0.481, size: 0.509, aspect: 1.505 }, hue: 178, isDemo: false },
+  { id: "shruthi-v", name: "Shruthi V", initials: "SV", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/shruthi-v.jpg", face: { x: 0.495, y: 0.459, size: 0.470, aspect: 1.309 }, hue: 300, isDemo: false },
   { id: "swathi-s", name: "Swathi S", initials: "SS", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/swathi-s.jpg", face: { x: 0.508, y: 0.487, size: 0.476, aspect: 1.309 }, hue: 222, isDemo: false },
   { id: "dhanya-v-i", name: "Dhanya V I", initials: "DI", year: "3rd year", department: "Information Technology", photo: "/images/students/dhanya-v-i.jpg", face: { x: 0.505, y: 0.520, size: 0.399, aspect: 1.403 }, hue: 160, isDemo: false },
   { id: "deepak-m", name: "Deepak M", initials: "DM", year: "3rd year", department: "Information Technology", photo: "/images/students/deepak-m.jpg", face: { x: 0.482, y: 0.425, size: 0.497, aspect: 1.403 }, hue: 192, isDemo: false },
   { id: "m-v-yashvanthkumar", name: "M. V. Yashvanthkumar", initials: "MY", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/yashvanthkumar-m-v.jpg", face: { x: 0.496, y: 0.434, size: 0.539, aspect: 1.000 }, hue: 140, isDemo: false },
-  { id: "krishna-kumar-r", name: "Krishna Kumar R", initials: "KR", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/krishna-kumar-r.jpg", face: { x: 0.505, y: 0.472, size: 0.537, aspect: 1.505 }, hue: 30, isDemo: false },
+  { id: "krishna-kumar-r", name: "Krishna Kumar R", initials: "KR", year: "3rd year", department: "Computer Science and Engineering", photo: "/images/students/krishna-kumar-r.jpg", face: { x: 0.505, y: 0.472, size: 0.537, aspect: 1.505, zoomOut: true }, hue: 30, isDemo: false },
   { id: "nivedha-k", name: "Nivedha K", initials: "NK", year: "3rd year", department: "Artificial Intelligence and Data Science", photo: "/images/students/nivedha-k.jpg", face: { x: 0.487, y: 0.509, size: 0.390, aspect: 1.403 }, hue: 250, isDemo: false },
   { id: "madhushree-t-g", name: "Madhushree T G", initials: "MG", year: "2nd year", department: "Information Technology", photo: "/images/students/madhushree-t-g.jpg", face: { x: 0.495, y: 0.311, size: 0.358, aspect: 1.500 }, hue: 205, isDemo: false },
   { id: "santhiya-g", name: "Santhiya G", initials: "SG", year: "2nd year", department: "Information Technology", photo: "/images/students/santhiya-g.jpg", face: { x: 0.497, y: 0.301, size: 0.375, aspect: 1.500 }, hue: 178, isDemo: false },

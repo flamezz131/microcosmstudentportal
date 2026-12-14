@@ -30,25 +30,35 @@ const FACE_SIZE = 0.42;
 const HEADROOM = 0.02;
 /** The chin never goes lower than this, in card widths, so it stays clear of the black panel's fade. */
 const CHIN_MAX = 0.72;
+/** A close-up photo (face.zoomOut) is shown smaller, so its face is at most this tall, in card widths. */
+const MAX_FACE = 0.5;
 
 /**
  * Places the photo so the face lands at FACE_Y: scaled evenly (never stretched), never smaller than the
  * card's width and never leaving a gap at the top or sides. A lifted photo can stop short of the card's
  * bottom; that strip is always under the solid black panel, so nothing shows there.
+ * A close-up (face.zoomOut) is shown smaller, narrower than the card: the thin strips left at its sides
+ * are filled with mirror images of the photo (`sides`), so its own background carries on, sharp, to the edges.
  * Without face data the photo simply covers the card from the top.
  */
 function framePhoto(face: Student["face"]) {
   if (!face) return undefined;
-  const scale = Math.max(1, FACE_SIZE / face.size, FACE_Y / (face.aspect * face.y));
+  const shrink = Boolean(face.zoomOut) && face.size > MAX_FACE;
+  const scale = Math.max(shrink ? MAX_FACE / face.size : 1, FACE_SIZE / face.size, FACE_Y / (face.aspect * face.y));
   // Hair reaches up to about one face-height above the face centre. A very large face drops just enough
   // to keep HEADROOM clear above the hair, but never so far that the chin passes CHIN_MAX: keeping the
   // face clear of the panel wins over hair room. Every other face stays exactly at FACE_Y.
   const centre = Math.min(Math.max(FACE_Y, HEADROOM + scale * face.size), CHIN_MAX - (scale * face.size) / 2);
   const top = Math.min(0, centre - scale * face.aspect * face.y);
-  const left = Math.min(0, Math.max(1 - scale, 0.5 - scale * face.x));
+  const left = scale < 1 ? 0.5 - scale * face.x : Math.min(0, Math.max(1 - scale, 0.5 - scale * face.x));
   const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
   // margin-top in % is a share of the card's width, the same unit as the face numbers.
-  return { width: pct(scale), left: pct(left), marginTop: pct(top), maxWidth: "none" };
+  const at = (x: number) => ({ width: pct(scale), left: pct(x), marginTop: pct(top), maxWidth: "none" });
+  return {
+    style: at(left),
+    // Mirror images butted against the photo's left and right edges (only when it is narrower than the card).
+    sides: scale < 1 ? [at(left - scale), at(left + scale)] : [],
+  };
 }
 
 /**
@@ -71,6 +81,10 @@ function PhotoCard({ student, className }: { student: Student; className?: strin
       <span aria-hidden className="absolute inset-x-0 top-[30%] text-center font-display text-5xl font-bold tracking-tight text-white/90">
         {student.initials}
       </span>
+      {showPhoto &&
+        frame?.sides.map((side, i) => (
+          <img key={i} aria-hidden src={student.photo} alt="" loading="lazy" decoding="async" style={side} className="absolute top-0 h-auto -scale-x-100" />
+        ))}
       {showPhoto && (
         <img
           src={student.photo}
@@ -78,7 +92,7 @@ function PhotoCard({ student, className }: { student: Student; className?: strin
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          style={frame}
+          style={frame?.style}
           className={cn("absolute", frame ? "top-0 h-auto" : "inset-0 size-full object-cover object-top")}
         />
       )}
