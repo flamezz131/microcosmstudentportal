@@ -19,7 +19,7 @@ function StatTile({ m, i }: { m: Metric; i: number }) {
     >
       {/* soft light that grows from the corner on hover */}
       <span className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-ocean/10 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" aria-hidden />
-      <p className="font-display text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none font-bold tracking-[-0.04em] text-ocean tabular-nums">
+      <p className="font-display text-[clamp(2.8rem,4.6vw,3.8rem)] leading-none font-bold tracking-[-0.04em] text-ocean tabular-nums lining-nums">
         <CountUp value={m.value} suffix={m.suffix} />
       </p>
       <p className="mt-5 text-base font-semibold text-ink">{m.label}</p>
@@ -57,7 +57,7 @@ export function ImpactGlance() {
         {status === "success" && lead ? (
           <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
             <Reveal from="left">
-              <p className="font-display text-ocean text-[clamp(7rem,18vw,14rem)] leading-[0.85] font-bold tracking-[-0.04em] tabular-nums">
+              <p className="font-display text-ocean text-[clamp(7rem,18vw,14rem)] leading-[0.85] font-bold tracking-[-0.04em] tabular-nums lining-nums">
                 <CountUp value={lead.value} suffix={lead.suffix} duration={2.2} />
               </p>
               <p className="mt-6 text-2xl font-semibold">{lead.label}</p>
