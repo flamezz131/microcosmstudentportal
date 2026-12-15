@@ -20,7 +20,6 @@ const FIRST = new Set([
   "m-v-yashvanthkumar",
   "mukesh-r",
   "nivedha-k",
-  "shruthi-v",
   "swathi-s",
   "vivekha-e",
 ]);
@@ -32,7 +31,7 @@ const YEARS = ["3rd year", "2nd year"];
 const HIDDEN = new Set(["deivasri-m", "prema-d", "sarvika-k"]);
 
 /**
- * Amplified Track students: the FIRST nine in a grid, sorted by name; "View all students" reveals everyone else
+ * Amplified Track students: the FIRST eight in a grid, sorted by name; "View all students" reveals everyone else
  * in place, grouped by year (3rd year, then 2nd year) and sorted by name within each group
  * ("Show fewer" folds them away again).
  */
