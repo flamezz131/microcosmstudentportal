@@ -2,8 +2,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronDown, Menu, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Logo } from "@/components/common/Logo";
+import { LogoLockup } from "@/components/common/LogoLockup";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { HomeLogoDock } from "@/components/navigation/HomeLogoDock";
 import { MobileNav } from "@/components/navigation/MobileNav";
 import { mainNav } from "@/data/site";
 import { activeGroup } from "@/lib/nav";
@@ -38,6 +39,9 @@ export function Navbar() {
   }, []);
   const solid = false; // the bar is always deep indigo, so the links stay light
   const current = activeGroup(pathname);
+  // Home page: the top bar's logo is hidden and the logos fly in from the hero instead (HomeLogoDock).
+  const isHome = pathname === "/";
+  const navLogoRef = useRef<HTMLAnchorElement>(null);
 
   return (
     <>
@@ -76,14 +80,10 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Logos with a small spaced line underneath naming the team, centred as one lockup */}
-          <Link to="/" aria-label="Kumaraguru Microcosm Tech and Research Team: home" className="flex flex-col items-center justify-self-center rounded-md">
-            <Logo tone="light" narrowHidesSecond />
-            <span aria-hidden className="mt-1 flex items-center gap-2 font-sans text-[0.55rem] font-semibold tracking-[0.32em] whitespace-nowrap text-white/75 uppercase sm:text-[0.6rem]">
-              <span className="h-px w-3 bg-white/35" />
-              Tech and Research Team
-              <span className="h-px w-3 bg-white/35" />
-            </span>
+          {/* Logos with a small spaced line underneath naming the team, centred as one lockup.
+              On the home page this spot is only the landing place: HomeLogoDock flies the logos here from the hero. */}
+          <Link ref={navLogoRef} to="/" aria-label="Kumaraguru Microcosm Tech and Research Team: home" className={cn("justify-self-center rounded-md", isHome && "invisible")}>
+            <LogoLockup />
           </Link>
 
           <div className="flex items-center justify-end gap-7">
@@ -98,6 +98,7 @@ export function Navbar() {
           </div>
         </div>
       </motion.header>
+      {isHome && <HomeLogoDock anchor={navLogoRef} hidden={mobileOpen} />}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)} current={current} />
     </>
   );

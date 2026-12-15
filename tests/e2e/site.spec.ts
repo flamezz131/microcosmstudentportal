@@ -12,7 +12,7 @@ function trackErrors(page: Page): string[] {
 }
 
 const routes: [string, RegExp][] = [
-  ["/", /Building the technology that sustainable communities need/i],
+  ["/", /Tech and Research Team/i],
   ["/students", /Student development, made visible/i],
   ["/achievements", /Recognizing progress with evidence/i],
   ["/projects", /Small ideas, amplified/i],
@@ -37,7 +37,8 @@ for (const [path, heading] of routes) {
 test("home page shows the organization photos and all sections", async ({ page }) => {
   await page.goto("/");
   for (const h of ["Tech and Research Team", "Be Part of the Change."]) {
-    await expect(page.getByRole("heading", { name: new RegExp(h, "i") })).toBeAttached();
+    // "Tech and Research Team" is both the hero title and a section title.
+    await expect(page.getByRole("heading", { name: new RegExp(h, "i") }).first()).toBeAttached();
   }
   // Every local organization photo used on the page actually loads.
   await page.evaluate(async () => {
